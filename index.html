@@ -1,0 +1,1562 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#12325B">
+<title>Google Cloud ACE 学習書</title>
+<style>
+:root{
+  --navy:#12325B;--blue:#1565C0;--accent:#1A73E8;
+  --green:#1E8E3E;--green-light:#E6F4EA;
+  --yellow:#F9A825;--yellow-light:#FFF8E1;
+  --red:#C5221F;--red-light:#FCE8E6;
+  --grey:#F8F9FA;--card:#fff;--border:#E0E0E0;
+  --text:#202124;--text2:#5F6368;--code-bg:#F5F5F5;
+  --accent-light:#E8F0FE;
+  --header-h:56px;--nav-h:56px;
+  --radius:12px;--shadow:0 2px 8px rgba(0,0,0,.12);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",sans-serif;
+  background:var(--grey);color:var(--text);font-size:16px;line-height:1.7;
+  padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0px))}
+/* ── Header ── */
+#header{position:fixed;top:0;left:0;right:0;height:var(--header-h);
+  background:var(--navy);display:flex;align-items:center;padding:0 16px;
+  z-index:100;gap:12px;padding-top:env(safe-area-inset-top,0)}
+#header h1{flex:1;color:#fff;font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#burger{background:none;border:none;padding:8px;cursor:pointer;display:flex;flex-direction:column;gap:5px}
+#burger span{display:block;width:22px;height:2px;background:#fff;border-radius:2px;transition:.3s}
+#prog-bar{position:fixed;top:var(--header-h);left:0;right:0;height:3px;background:rgba(255,255,255,.2);z-index:99}
+#prog-fill{height:100%;background:var(--accent);width:0%;transition:.4s}
+/* ── Drawer ── */
+#overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:199;opacity:0;pointer-events:none;transition:.3s}
+#drawer{position:fixed;top:0;left:-290px;width:280px;height:100%;background:#fff;z-index:200;
+  overflow-y:auto;transition:.3s;padding-bottom:env(safe-area-inset-bottom,0)}
+#drawer.open{left:0}#overlay.open{opacity:1;pointer-events:all}
+.drawer-header{background:var(--navy);padding:52px 20px 20px;color:#fff}
+.drawer-header h2{font-size:15px;opacity:.8;font-weight:400}
+.drawer-header p{font-size:20px;font-weight:700;margin-top:4px}
+.drawer-prog{margin-top:12px;background:rgba(255,255,255,.2);border-radius:4px;height:5px}
+.drawer-prog-fill{background:#fff;border-radius:4px;height:100%;transition:.4s}
+.drawer-prog-label{font-size:12px;opacity:.7;margin-top:6px}
+.nav-item{display:flex;align-items:center;padding:14px 20px;border-bottom:1px solid var(--border);
+  cursor:pointer;gap:12px;font-size:15px;transition:background .15s}
+.nav-item:active{background:var(--grey)}
+.nav-item.active{background:var(--accent-light);color:var(--accent);font-weight:600}
+.nav-item .nav-icon{width:28px;height:28px;border-radius:50%;background:var(--grey);
+  display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.nav-item.active .nav-icon{background:var(--accent);color:#fff}
+.nav-item .nav-check{margin-left:auto;color:var(--green);font-size:18px;opacity:0}
+.nav-item.done .nav-check{opacity:1}
+/* ── Main ── */
+main{padding-top:calc(var(--header-h) + 3px);padding-bottom:16px;min-height:100vh}
+.chapter{display:none;padding:16px}
+.chapter.active{display:block}
+/* ── Cards ── */
+.card{background:var(--card);border-radius:var(--radius);padding:20px;margin-bottom:16px;box-shadow:var(--shadow)}
+.chapter-hero{background:linear-gradient(135deg,var(--navy),var(--blue));
+  border-radius:var(--radius);padding:24px 20px;margin-bottom:16px;color:#fff}
+.chapter-hero .ch-label{font-size:12px;opacity:.75;letter-spacing:.5px;text-transform:uppercase;margin-bottom:6px}
+.chapter-hero h2{font-size:22px;font-weight:700;line-height:1.3;margin-bottom:10px}
+.chapter-hero p{font-size:14px;opacity:.85;line-height:1.6}
+h3{font-size:18px;font-weight:700;color:var(--blue);margin:24px 0 10px;padding-bottom:6px;
+  border-bottom:2px solid var(--accent-light)}
+h4{font-size:15px;font-weight:700;color:var(--navy);margin:16px 0 8px}
+p{margin-bottom:12px;font-size:15px;line-height:1.75}
+/* ── Callout boxes ── */
+.keybox,.notebox,.warnbox,.infobox{border-radius:8px;padding:14px 14px 14px 18px;
+  margin-bottom:14px;border-left:4px solid;font-size:14px;line-height:1.65}
+.keybox{background:var(--green-light);border-color:var(--green)}
+.keybox-title{font-weight:700;color:var(--green);margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.notebox{background:var(--yellow-light);border-color:var(--yellow)}
+.notebox-title{font-weight:700;color:var(--yellow);margin-bottom:6px}
+.warnbox{background:var(--red-light);border-color:var(--red)}
+.warnbox-title{font-weight:700;color:var(--red);margin-bottom:6px}
+.infobox{background:var(--accent-light);border-color:var(--accent)}
+.infobox-title{font-weight:700;color:var(--accent);margin-bottom:6px}
+/* ── Code ── */
+.code-wrap{position:relative;margin-bottom:14px}
+.code-label{font-size:11px;color:var(--text2);background:#E8EAED;padding:4px 12px;
+  border-radius:6px 6px 0 0;display:inline-block;font-family:monospace}
+pre{background:var(--code-bg);padding:14px;border-radius:0 8px 8px 8px;overflow-x:auto;
+  font-size:13px;font-family:"SF Mono",Menlo,Consolas,monospace;line-height:1.6;
+  border:1px solid var(--border);white-space:pre}
+.copy-btn{position:absolute;top:8px;right:8px;background:var(--accent);color:#fff;
+  border:none;border-radius:6px;padding:4px 10px;font-size:11px;cursor:pointer;opacity:.85}
+.copy-btn:active{opacity:1}
+/* ── Table ── */
+.tbl-wrap{overflow-x:auto;margin-bottom:14px;-webkit-overflow-scrolling:touch;border-radius:8px;box-shadow:var(--shadow)}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:360px}
+thead tr{background:var(--navy);color:#fff}
+thead th{padding:10px 12px;text-align:left;font-weight:600;font-size:13px;white-space:nowrap}
+tbody tr:nth-child(odd){background:#fff}
+tbody tr:nth-child(even){background:#F8F9FA}
+tbody td{padding:10px 12px;vertical-align:top;line-height:1.55;border-bottom:1px solid var(--border)}
+tbody td:first-child{font-weight:600;color:var(--navy);white-space:nowrap}
+/* ── Bullets ── */
+ul.list,ol.list{padding-left:20px;margin-bottom:12px}
+ul.list li,ol.list li{font-size:15px;margin-bottom:6px;line-height:1.7}
+/* ── Q&A ── */
+.quiz-section{margin-top:8px}
+.quiz-title{font-size:17px;font-weight:700;color:var(--navy);margin-bottom:14px;
+  display:flex;align-items:center;gap:8px}
+.quiz-title::before{content:"📝";font-size:18px}
+.q-card{background:var(--card);border-radius:var(--radius);margin-bottom:12px;overflow:hidden;box-shadow:var(--shadow)}
+.q-header{padding:14px 16px;cursor:pointer;-webkit-user-select:none;user-select:none}
+.q-num{font-size:11px;font-weight:700;color:var(--accent);letter-spacing:.5px;margin-bottom:4px}
+.q-text{font-size:14px;font-weight:600;line-height:1.55;color:var(--text)}
+.q-opts{padding:0 16px 4px;border-top:1px solid var(--border)}
+.q-opt{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(--grey);
+  font-size:14px;cursor:pointer;transition:.15s;border-radius:6px}
+.q-opt:last-child{border-bottom:none}
+.q-opt-label{width:26px;height:26px;border-radius:50%;border:2px solid var(--border);
+  display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;
+  flex-shrink:0;transition:.2s;color:var(--text2)}
+.q-opt.selected .q-opt-label{background:var(--accent);border-color:var(--accent);color:#fff}
+.q-opt.correct .q-opt-label{background:var(--green);border-color:var(--green);color:#fff}
+.q-opt.wrong .q-opt-label{background:var(--red);border-color:var(--red);color:#fff}
+.q-opt-text{flex:1;line-height:1.5;padding-top:4px}
+.q-ans{display:none;padding:14px 16px;background:var(--accent-light);border-top:2px solid var(--accent)}
+.q-ans.show{display:block}
+.q-ans-label{font-weight:700;color:var(--accent);font-size:13px;margin-bottom:6px}
+.q-ans-text{font-size:14px;line-height:1.65;color:var(--text)}
+.q-reveal-btn{width:100%;padding:12px;background:none;border:none;border-top:1px solid var(--border);
+  font-size:13px;color:var(--accent);cursor:pointer;font-weight:600;letter-spacing:.3px}
+/* ── Bottom nav ── */
+#bottom-nav{position:fixed;bottom:0;left:0;right:0;
+  background:#fff;border-top:1px solid var(--border);z-index:90;
+  display:flex;align-items:center;padding:0 16px;padding-bottom:env(safe-area-inset-bottom,0);
+  height:calc(var(--nav-h) + env(safe-area-inset-bottom,0))}
+.nav-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;
+  padding:12px 8px;background:none;border:none;font-size:14px;cursor:pointer;
+  color:var(--text2);font-weight:600;border-radius:8px;transition:.15s}
+.nav-btn:active{background:var(--grey)}
+.nav-btn.primary{color:var(--accent)}
+.nav-btn:disabled{opacity:.3;pointer-events:none}
+#ch-done-btn{flex:none;background:var(--green);color:#fff;border:none;border-radius:20px;
+  padding:8px 16px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+#ch-done-btn.done{background:#E0E0E0;color:var(--text2)}
+/* ── Chips / tags ── */
+.tag{display:inline-block;background:var(--accent-light);color:var(--accent);
+  border-radius:20px;padding:2px 10px;font-size:12px;font-weight:600;margin:2px}
+/* ── Misc ── */
+strong{color:var(--navy)}
+.hint{font-size:13px;color:var(--text2);font-style:italic}
+hr{border:none;border-top:1px solid var(--border);margin:20px 0}
+.flex-gap{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div id="header">
+  <button id="burger" onclick="toggleDrawer()" aria-label="メニュー">
+    <span></span><span></span><span></span>
+  </button>
+  <h1 id="header-title">Google Cloud ACE 学習書</h1>
+</div>
+<div id="prog-bar"><div id="prog-fill"></div></div>
+
+<!-- Drawer -->
+<div id="overlay" onclick="closeDrawer()"></div>
+<nav id="drawer">
+  <div class="drawer-header">
+    <h2>Google Cloud ACE</h2>
+    <p>合格のための学習書</p>
+    <div class="drawer-prog"><div class="drawer-prog-fill" id="drawer-prog-fill"></div></div>
+    <div class="drawer-prog-label" id="drawer-prog-label">進捗: 0 / 13</div>
+  </div>
+  <div id="nav-list"></div>
+</nav>
+
+<!-- Main -->
+<main id="main">
+
+<!-- ─── 巻頭 ─── -->
+<section class="chapter active" id="ch-intro">
+<div class="chapter-hero">
+  <div class="ch-label">はじめに</div>
+  <h2>本書の使い方と ACE 試験の概要</h2>
+  <p>概念解説 → gcloud 操作例 → ポイント → 章末問題の流れで学ぶ</p>
+</div>
+<div class="card">
+  <p>本書は <strong>Google Cloud Certified – Associate Cloud Engineer（ACE）</strong> 試験の合格を目指す方のための学習書です。各章は「概念の解説 → gcloud / コンソール操作例 → ここがポイント → 章末問題（解説つき）」の流れで構成されています。</p>
+  <p>ACE は知識だけでなく、実際の操作を問うシナリオ問題が中心です。無料トライアル（$300 クレジット / 90日）と Cloud Shell を使い、必ず手を動かしながら学んでください。</p>
+</div>
+<div class="card">
+  <h3>試験の概要</h3>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>項目</th><th>内容</th></tr></thead>
+    <tbody>
+      <tr><td>試験時間 / 問題数</td><td>約 2 時間 / 50〜60 問（シナリオ中心）</td></tr>
+      <tr><td>受験料 / 有効期限</td><td>125 USD / 2 年間</td></tr>
+      <tr><td>形式</td><td>オンライン監督試験 または テストセンター</td></tr>
+      <tr><td>推奨経験</td><td>Google Cloud の実務 6 か月以上（公式目安）</td></tr>
+    </tbody>
+  </table></div>
+  <h4>セクション別 配点</h4>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>セクション</th><th>配点</th></tr></thead>
+    <tbody>
+      <tr><td>1. クラウド環境のセットアップ</td><td>約 20%</td></tr>
+      <tr><td>2. ソリューションの計画と構成</td><td>約 17.5%</td></tr>
+      <tr><td>3. デプロイと実装 ★最重要</td><td>約 25%</td></tr>
+      <tr><td>4. 運用の確実な遂行</td><td>約 20%</td></tr>
+      <tr><td>5. アクセスとセキュリティ</td><td>約 17.5%</td></tr>
+    </tbody>
+  </table></div>
+  <div class="keybox">
+    <div class="keybox-title">■ 学習のポイント</div>
+    セクション 3（約 25%）が最大配点。GCE・GKE・Cloud Run・VPC のデプロイ操作は必ず実機で練習する。<br><br>
+    各章末の問題はシナリオ形式。「消去法で絞る」「なぜ他が誤りか」まで説明できるようにすることが合格への近道。
+  </div>
+</div>
+</section>
+
+<!-- ─── 第1章 ─── -->
+<section class="chapter" id="ch1">
+<div class="chapter-hero">
+  <div class="ch-label">第 1 章</div>
+  <h2>Google Cloud の全体像と基礎</h2>
+  <p>リソース階層・プロジェクト・ロケーション・API・gcloud の土台を固める</p>
+</div>
+<div class="card">
+  <h3>1.1 リソース階層</h3>
+  <p>Google Cloud のすべてのリソースは、必ずいずれかの <strong>プロジェクト（Project）</strong> の中に存在します。プロジェクトはリソースの分離・課金・アクセス管理・API 有効化の基本単位です。</p>
+  <div class="code-wrap">
+    <div class="code-label">階層構造</div>
+    <pre>組織（Organization）  ← 企業全体
+  └─ フォルダ（Folder） ← 部門・チーム・環境
+       └─ プロジェクト（Project）← リソースと課金の単位
+            └─ リソース（VM・バケット・DB ...）</pre>
+    <button class="copy-btn" onclick="copyCode(this)">コピー</button>
+  </div>
+  <p>上位（組織・フォルダ）で設定した IAM 権限や組織ポリシーは、下位のプロジェクトとリソースに <strong>継承</strong> されます。</p>
+  <h4>プロジェクトの 3 つの識別子</h4>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>識別子</th><th>性質</th></tr></thead>
+    <tbody>
+      <tr><td>プロジェクト名</td><td>人が読む表示名。後から変更可能。一意でなくてよい。</td></tr>
+      <tr><td>プロジェクト ID</td><td>グローバルに一意。作成後は変更不可。gcloud で最もよく使う。</td></tr>
+      <tr><td>プロジェクト番号</td><td>システムが自動採番する数値。</td></tr>
+    </tbody>
+  </table></div>
+</div>
+<div class="card">
+  <h3>1.2 ロケーション — リージョンとゾーン</h3>
+  <p>データセンターは <strong>リージョン（Region）</strong> に分かれ、各リージョンは複数の <strong>ゾーン（Zone）</strong> で構成されます。ゾーンは独立した障害単位です。</p>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>スコープ</th><th>代表リソース</th></tr></thead>
+    <tbody>
+      <tr><td>ゾーン（Zonal）</td><td>Compute Engine VM、ゾーン永続ディスク</td></tr>
+      <tr><td>リージョン（Regional）</td><td>サブネット、リージョン MIG</td></tr>
+      <tr><td>グローバル</td><td>VPC、グローバル HTTP(S) LB</td></tr>
+    </tbody>
+  </table></div>
+  <div class="keybox">
+    <div class="keybox-title">■ ここがポイント</div>
+    VM は「ゾーン」を選んで起動し、サブネットは「リージョン」単位、VPC は「グローバル」。このスコープの違いは試験頻出。
+  </div>
+</div>
+<div class="card">
+  <h3>1.3 API の有効化</h3>
+  <p>Google Cloud では、サービスを利用する前に <strong>API をプロジェクトごとに有効化（enable）</strong> する必要があります。</p>
+  <div class="code-wrap">
+    <div class="code-label">gcloud</div>
+    <pre># API を有効化
+gcloud services enable compute.googleapis.com \
+  container.googleapis.com
+
+# 有効化済み API の確認
+gcloud services list --enabled</pre>
+    <button class="copy-btn" onclick="copyCode(this)">コピー</button>
+  </div>
+  <div class="notebox">
+    <div class="notebox-title">⚠ 注意</div>
+    「権限はあるのに API エラー」→ API 未有効化を疑う。試験頻出のひっかけポイント。
+  </div>
+</div>
+<div class="card">
+  <h3>1.4 gcloud と Cloud Shell</h3>
+  <p>gcloud コマンドは「グループ → サブグループ → 動詞 → 対象 → フラグ」という一貫したパターンです。</p>
+  <div class="code-wrap">
+    <div class="code-label">gcloud 基本</div>
+    <pre># プロジェクトと既定ゾーンを設定
+gcloud config set project  my-project-id
+gcloud config set compute/zone  asia-northeast1-a
+gcloud config list
+
+# VM を作成する例
+gcloud compute instances create my-vm \
+  --zone=asia-northeast1-a \
+  --machine-type=e2-medium \
+  --image-family=debian-12 \
+  --image-project=debian-cloud</pre>
+    <button class="copy-btn" onclick="copyCode(this)">コピー</button>
+  </div>
+  <p><strong>Cloud Shell</strong> はブラウザ上の Linux 環境で、gcloud・kubectl・bq が最初からインストールされ認証済みです。無料で使えるため、学習の拠点として最適です。</p>
+  <div class="keybox">
+    <div class="keybox-title">■ ここがポイント</div>
+    gcloud config set project でアクティブプロジェクトを決めておくと、毎回 --project を指定する手間が省ける。
+  </div>
+</div>
+<div class="card quiz-section">
+  <div class="quiz-title">章末問題</div>
+  <div class="q-card" data-correct="B">
+    <div class="q-header"><div class="q-num">Q1</div><div class="q-text">本番環境と開発環境を明確に分離し、それぞれに個別の IAM ポリシーと課金を適用したいです。最も適切な構成はどれですか。</div></div>
+    <div class="q-opts">
+      <div class="q-opt" onclick="selectOpt(this,'A')"><div class="q-opt-label">A</div><div class="q-opt-text">1 つのプロジェクト内でラベルで本番と開発を区別する</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'B')"><div class="q-opt-label">B</div><div class="q-opt-text">本番用・開発用のフォルダをそれぞれ作り、配下に別プロジェクトを置く</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'C')"><div class="q-opt-label">C</div><div class="q-opt-text">リソースを異なるリージョンに分散させる</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'D')"><div class="q-opt-label">D</div><div class="q-opt-text">組織を 2 つ作成してそれぞれに割り当てる</div></div>
+    </div>
+    <div class="q-ans"><div class="q-ans-label">✅ 正解：B</div><div class="q-ans-text">フォルダはプロジェクトをグループ化し、IAM やポリシーをまとめて適用するための構造です。課金とリソースはプロジェクト単位で分離されるため、本番・開発を別プロジェクトにしてフォルダで管理するのが正しい設計です。</div></div>
+    <button class="q-reveal-btn" onclick="revealAns(this)">解答を見る ▼</button>
+  </div>
+  <div class="q-card" data-correct="B">
+    <div class="q-header"><div class="q-num">Q2</div><div class="q-text">gcloud compute instances create を実行したところ API エラーが返りました。IAM 権限は正しく設定されています。まず確認すべきことは？</div></div>
+    <div class="q-opts">
+      <div class="q-opt" onclick="selectOpt(this,'A')"><div class="q-opt-label">A</div><div class="q-opt-text">ゾーンを別のリージョンに変更する</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'B')"><div class="q-opt-label">B</div><div class="q-opt-text">Compute Engine API が有効化されているか確認する</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'C')"><div class="q-opt-label">C</div><div class="q-opt-text">VM のマシンタイプを変更する</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'D')"><div class="q-opt-label">D</div><div class="q-opt-text">課金先アカウントを削除する</div></div>
+    </div>
+    <div class="q-ans"><div class="q-ans-label">✅ 正解：B</div><div class="q-ans-text">サービスを使う前に API の有効化が必要です。gcloud services enable compute.googleapis.com で確認・有効化します。</div></div>
+    <button class="q-reveal-btn" onclick="revealAns(this)">解答を見る ▼</button>
+  </div>
+  <div class="q-card" data-correct="C">
+    <div class="q-header"><div class="q-num">Q3</div><div class="q-text">プロジェクトの識別子について、正しい説明はどれですか。</div></div>
+    <div class="q-opts">
+      <div class="q-opt" onclick="selectOpt(this,'A')"><div class="q-opt-label">A</div><div class="q-opt-text">プロジェクト ID はシステムが自動採番する数値である</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'B')"><div class="q-opt-label">B</div><div class="q-opt-text">プロジェクト名はグローバルに一意でなければならない</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'C')"><div class="q-opt-label">C</div><div class="q-opt-text">プロジェクト ID は作成後に変更できない</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'D')"><div class="q-opt-label">D</div><div class="q-opt-text">プロジェクト番号は後から変更できる</div></div>
+    </div>
+    <div class="q-ans"><div class="q-ans-label">✅ 正解：C</div><div class="q-ans-text">プロジェクト ID はグローバルに一意で、作成後は変更できません。プロジェクト名は変更可能で一意でなくてよく、プロジェクト番号はシステムが自動採番します。</div></div>
+    <button class="q-reveal-btn" onclick="revealAns(this)">解答を見る ▼</button>
+  </div>
+</div>
+</section>
+
+<!-- ─── 第2章 ─── -->
+<section class="chapter" id="ch2">
+<div class="chapter-hero">
+  <div class="ch-label">第 2 章</div>
+  <h2>IAM とサービスアカウント</h2>
+  <p>誰がどのリソースに何をできるかを制御する。セクション 5（約 17.5%）の中心</p>
+</div>
+<div class="card">
+  <h3>2.1 IAM の基本モデル</h3>
+  <p>Google Cloud の IAM は <strong>3 つの要素</strong> の組み合わせで「許可」を表現します。</p>
+  <ul class="list">
+    <li><strong>メンバー（プリンシパル）：</strong> 「誰が」。Google アカウント、グループ、サービスアカウントなど</li>
+    <li><strong>ロール：</strong> 「何をできるか」。複数の権限をまとめた集合体</li>
+    <li><strong>リソース：</strong> 「どこで」。組織・フォルダ・プロジェクト・個別リソース</li>
+  </ul>
+  <p>上位リソース（組織・フォルダ・プロジェクト）に付与した権限は下位に <strong>継承</strong> されます。</p>
+  <div class="code-wrap">
+    <div class="code-label">gcloud — IAM ロール付与</div>
+    <pre># プロジェクトにロールを付与
+gcloud projects add-iam-policy-binding my-project \
+  --member="user:alice@example.com" \
+  --role="roles/storage.objectViewer"
+
+# バケットレベルに付与（より狭いスコープ）
+gcloud storage buckets add-iam-policy-binding \
+  gs://my-bucket \
+  --member="group:devs@example.com" \
+  --role="roles/storage.objectViewer"</pre>
+    <button class="copy-btn" onclick="copyCode(this)">コピー</button>
+  </div>
+</div>
+<div class="card">
+  <h3>2.2 ロールの 3 種類</h3>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>種類</th><th>説明</th><th>使いどころ</th></tr></thead>
+    <tbody>
+      <tr><td>基本ロール</td><td>Owner / Editor / Viewer の 3 種。プロジェクト全体に広く効く</td><td>検証のみ。本番は非推奨</td></tr>
+      <tr><td>事前定義ロール</td><td>サービスごとの細かいロール（例: roles/compute.instanceAdmin.v1）</td><td>本番の基本。最小権限に最適</td></tr>
+      <tr><td>カスタムロール</td><td>必要な権限だけを選んで作成</td><td>事前定義で不十分な場合</td></tr>
+    </tbody>
+  </table></div>
+  <div class="keybox">
+    <div class="keybox-title">■ ここがポイント</div>
+    「最小権限にするには？」と問われたら基本ロール（Owner/Editor）は避ける。事前定義ロールを探し、なければカスタムロールを作成する。
+  </div>
+</div>
+<div class="card">
+  <h3>2.3 サービスアカウント</h3>
+  <p>サービスアカウントは <strong>アプリや VM のための ID</strong> です。VM にサービスアカウントを割り当てると、その VM 上のアプリが権限を持って API を呼び出せます。</p>
+  <h4>使い方の優先順位（セキュリティ高い順）</h4>
+  <ol class="list">
+    <li><strong>リソースへの割り当て：</strong> VM や Cloud Run にサービスアカウントを直接割り当てる（推奨）</li>
+    <li><strong>なりすまし（Impersonation）：</strong> 鍵なしで一時的に権限を借りる</li>
+    <li>鍵ファイルの発行：漏洩リスクがあるため最終手段</li>
+  </ol>
+  <div class="code-wrap">
+    <div class="code-label">gcloud — サービスアカウント</div>
+    <pre># サービスアカウントを作成
+gcloud iam service-accounts create app-sa \
+  --display-name="App Service Account"
+
+# VM 作成時にサービスアカウントを割り当て
+gcloud compute instances create app-vm \
+  --service-account=app-sa@my-project.iam.gserviceaccount.com \
+  --scopes=cloud-platform
+
+# なりすまし権限を付与
+gcloud iam service-accounts add-iam-policy-binding \
+  app-sa@my-project.iam.gserviceaccount.com \
+  --member="user:alice@example.com" \
+  --role="roles/iam.serviceAccountTokenCreator"</pre>
+    <button class="copy-btn" onclick="copyCode(this)">コピー</button>
+  </div>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>ロール</th><th>権限</th></tr></thead>
+    <tbody>
+      <tr><td>roles/iam.serviceAccountUser</td><td>そのSAを使ってリソースを操作する</td></tr>
+      <tr><td>roles/iam.serviceAccountTokenCreator</td><td>短期トークンを発行（なりすまし）</td></tr>
+    </tbody>
+  </table></div>
+</div>
+<div class="card">
+  <h3>2.4 組織ポリシー</h3>
+  <p>組織ポリシー（Organization Policy）は IAM とは別レイヤーで、組織全体に「守るべきルール・制約」を課す仕組みです。例：「特定リージョン以外でのリソース作成を禁止」「外部 IP の割り当てを禁止」。</p>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>仕組み</th><th>役割</th></tr></thead>
+    <tbody>
+      <tr><td>IAM</td><td>誰が何をできるか「許可」を与える</td></tr>
+      <tr><td>組織ポリシー</td><td>組織として何を禁じるかの「ガードレール」</td></tr>
+    </tbody>
+  </table></div>
+</div>
+<div class="card quiz-section">
+  <div class="quiz-title">章末問題</div>
+  <div class="q-card" data-correct="B">
+    <div class="q-header"><div class="q-num">Q1</div><div class="q-text">VM が Cloud Storage バケットにアクセスする必要があります。セキュリティのベストプラクティスに最も沿った方法はどれですか。</div></div>
+    <div class="q-opts">
+      <div class="q-opt" onclick="selectOpt(this,'A')"><div class="q-opt-label">A</div><div class="q-opt-text">VM 内にサービスアカウントの JSON 鍵ファイルを保存する</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'B')"><div class="q-opt-label">B</div><div class="q-opt-text">最小権限のサービスアカウントを VM に割り当てる</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'C')"><div class="q-opt-label">C</div><div class="q-opt-text">Owner ロールを VM に付与する</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'D')"><div class="q-opt-label">D</div><div class="q-opt-text">すべての VM に共通 SA を使い回す</div></div>
+    </div>
+    <div class="q-ans"><div class="q-ans-label">✅ 正解：B</div><div class="q-ans-text">鍵ファイルの配布は漏洩リスクがあり最終手段です。最小権限の事前定義ロールを持つサービスアカウントを VM に割り当てるのがベストプラクティスです。</div></div>
+    <button class="q-reveal-btn" onclick="revealAns(this)">解答を見る ▼</button>
+  </div>
+  <div class="q-card" data-correct="B">
+    <div class="q-header"><div class="q-num">Q2</div><div class="q-text">全プロジェクトで外部 IP アドレスを VM に割り当てることを禁止したいです。最も適切な方法はどれですか。</div></div>
+    <div class="q-opts">
+      <div class="q-opt" onclick="selectOpt(this,'A')"><div class="q-opt-label">A</div><div class="q-opt-text">各プロジェクトに IAM ポリシーを手動で設定する</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'B')"><div class="q-opt-label">B</div><div class="q-opt-text">組織レベルで外部 IP 割り当てを禁じる組織ポリシーを設定する</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'C')"><div class="q-opt-label">C</div><div class="q-opt-text">全 VM のファイアウォールルールを手動更新する</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'D')"><div class="q-opt-label">D</div><div class="q-opt-text">各プロジェクトの Editor ロールを削除する</div></div>
+    </div>
+    <div class="q-ans"><div class="q-ans-label">✅ 正解：B</div><div class="q-ans-text">組織ポリシーは組織・フォルダ・プロジェクト全体に制約を強制できます。IAM は権限の付与であり、禁止のガードレールには組織ポリシーが適しています。</div></div>
+    <button class="q-reveal-btn" onclick="revealAns(this)">解答を見る ▼</button>
+  </div>
+  <div class="q-card" data-correct="C">
+    <div class="q-header"><div class="q-num">Q3</div><div class="q-text">Compute Engine のインスタンス管理権限だけを開発チームに与えたいです。最も適切なロールはどれですか。</div></div>
+    <div class="q-opts">
+      <div class="q-opt" onclick="selectOpt(this,'A')"><div class="q-opt-label">A</div><div class="q-opt-text">roles/owner</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'B')"><div class="q-opt-label">B</div><div class="q-opt-text">roles/editor</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'C')"><div class="q-opt-label">C</div><div class="q-opt-text">roles/compute.instanceAdmin.v1</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'D')"><div class="q-opt-label">D</div><div class="q-opt-text">roles/viewer</div></div>
+    </div>
+    <div class="q-ans"><div class="q-ans-label">✅ 正解：C</div><div class="q-ans-text">最小権限の原則から、目的に合った事前定義ロールを選びます。Owner や Editor はプロジェクト全体に広すぎるため不適切です。</div></div>
+    <button class="q-reveal-btn" onclick="revealAns(this)">解答を見る ▼</button>
+  </div>
+</div>
+</section>
+
+<!-- ─── 第3章 ─── -->
+<section class="chapter" id="ch3">
+<div class="chapter-hero">
+  <div class="ch-label">第 3 章</div>
+  <h2>Compute Engine（仮想マシン）</h2>
+  <p>VM の作成・ディスク・MIG・割引・管理ツールを体系的に学ぶ</p>
+</div>
+<div class="card">
+  <h3>3.1 マシンタイプ</h3>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>ファミリー</th><th>向いているワークロード</th></tr></thead>
+    <tbody>
+      <tr><td>汎用（E2・N2・N1）</td><td>Web サーバー・一般アプリ。コストパフォーマンスが高い</td></tr>
+      <tr><td>コンピュート最適化（C2）</td><td>ゲーム・HPC・ML 推論など高 CPU 性能が必要なもの</td></tr>
+      <tr><td>メモリ最適化（M2・M3）</td><td>大規模インメモリ処理・SAP HANA</td></tr>
+      <tr><td>アクセラレータ最適化（A2・A3）</td><td>GPU を搭載。ML トレーニング</td></tr>
+      <tr><td>カスタムマシンタイプ</td><td>vCPU とメモリを自由に指定してコスト最適化</td></tr>
+    </tbody>
+  </table></div>
+</div>
+<div class="card">
+  <h3>3.2 ストレージ（ディスク）</h3>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>種類</th><th>特徴</th></tr></thead>
+    <tbody>
+      <tr><td>永続ディスク（PD）</td><td>ネットワーク接続型。pd-standard/balanced/ssd/extreme の 4 種。VM 削除後もデータ保持。ゾーン PD・リージョン PD がある</td></tr>
+      <tr><td>ローカル SSD</td><td>物理直結の超高速。VM 停止でデータ消失</td></tr>
+      <tr><td>スナップショット</td><td>PD の増分バックアップ。グローバルリソース。スケジュール自動取得可</td></tr>
+    </tbody>
+  </table></div>
+  <div class="code-wrap">
+    <div class="code-label">gcloud — VM・スナップショット</div>
+    <pre># VM 作成
+gcloud compute instances create web-server \
+  --zone=asia-northeast1-a \
+  --machine-type=e2-medium \
+  --boot-disk-type=pd-balanced \
+  --image-family=debian-12 \
+  --image-project=debian-cloud
+
+# スナップショット取得
+gcloud compute disks snapshot web-server \
+  --snapshot-names=snap-$(date +%Y%m%d) \
+  --zone=asia-northeast1-a
+
+# スナップショットからディスク復元
+gcloud compute disks create restored-disk \
+  --source-snapshot=snap-20260531 \
+  --zone=asia-northeast1-b</pre>
+    <button class="copy-btn" onclick="copyCode(this)">コピー</button>
+  </div>
+</div>
+<div class="card">
+  <h3>3.3 インスタンステンプレートと MIG</h3>
+  <p><strong>インスタンステンプレート</strong> は VM の設計図（マシンタイプ・ディスク・ネットワーク等を定義）。<br>
+  <strong>マネージドインスタンスグループ（MIG）</strong> はテンプレートを元にした VM グループで、自動スケール・自動修復・ローリング更新に対応します。</p>
+  <div class="code-wrap">
+    <div class="code-label">gcloud — MIG と自動スケール</div>
+    <pre># テンプレート作成
+gcloud compute instance-templates create web-tmpl \
+  --machine-type=e2-medium \
+  --image-family=debian-12 --image-project=debian-cloud \
+  --tags=web
+
+# リージョン MIG 作成（複数ゾーンに自動分散）
+gcloud compute instance-groups managed create web-mig \
+  --template=web-tmpl --size=2 \
+  --region=asia-northeast1
+
+# 自動スケール設定（CPU 60% 目標・最大 10 台）
+gcloud compute instance-groups managed set-autoscaling \
+  web-mig --region=asia-northeast1 \
+  --max-num-replicas=10 \
+  --target-cpu-utilization=0.6</pre>
+    <button class="copy-btn" onclick="copyCode(this)">コピー</button>
+  </div>
+</div>
+<div class="card">
+  <h3>3.4 割引の仕組み</h3>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>割引</th><th>仕組み</th></tr></thead>
+    <tbody>
+      <tr><td>持続利用割引（SUD）</td><td>月の大部分を稼働させると自動適用。購入手続き不要</td></tr>
+      <tr><td>確約利用割引（CUD）</td><td>1年 or 3年を確約して大幅割引。長期安定ワークロード向け</td></tr>
+      <tr><td>Spot VM</td><td>中断される可能性があるが大幅に安い。バッチ処理向け</td></tr>
+    </tbody>
+  </table></div>
+  <div class="keybox">
+    <div class="keybox-title">■ ここがポイント</div>
+    持続利用割引（SUD）は購入不要で自動適用。中断OKなバッチは Spot VM、長期固定は CUD という使い分けが基本。
+  </div>
+</div>
+<div class="card">
+  <h3>3.5 接続・管理</h3>
+  <ul class="list">
+    <li><strong>OS Login：</strong> IAM と連携した SSH 公開鍵の一元管理</li>
+    <li><strong>VM Manager：</strong> パッチ管理・OS インベントリ・構成管理</li>
+    <li><strong>ライブマイグレーション：</strong> ホストのメンテ時に VM を無停止で自動移動（Google 独自の機能）</li>
+  </ul>
+</div>
+<div class="card quiz-section">
+  <div class="quiz-title">章末問題</div>
+  <div class="q-card" data-correct="B">
+    <div class="q-header"><div class="q-num">Q1</div><div class="q-text">トラフィックが時間帯で大きく変動します。VM 台数を自動で増減させ、かつゾーン障害にも耐える構成はどれですか。</div></div>
+    <div class="q-opts">
+      <div class="q-opt" onclick="selectOpt(this,'A')"><div class="q-opt-label">A</div><div class="q-opt-text">大きな VM を 1 台起動し、スペックを手動変更する</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'B')"><div class="q-opt-label">B</div><div class="q-opt-text">インスタンステンプレートからリージョン MIG を作り、自動スケールを設定する</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'C')"><div class="q-opt-label">C</div><div class="q-opt-text">固定台数の VM を複数ゾーンに手動で配置する</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'D')"><div class="q-opt-label">D</div><div class="q-opt-text">ローカル SSD を使って I/O を高速化する</div></div>
+    </div>
+    <div class="q-ans"><div class="q-ans-label">✅ 正解：B</div><div class="q-ans-text">リージョン MIG は複数ゾーンに VM を分散し、自動スケールで台数を動的に増減できます。ゾーン障害耐性と負荷対応を同時に満たします。</div></div>
+    <button class="q-reveal-btn" onclick="revealAns(this)">解答を見る ▼</button>
+  </div>
+  <div class="q-card" data-correct="B">
+    <div class="q-header"><div class="q-num">Q2</div><div class="q-text">中断されても再実行できるバッチ処理でコストを最小化したいです。最適な VM の種類はどれですか。</div></div>
+    <div class="q-opts">
+      <div class="q-opt" onclick="selectOpt(this,'A')"><div class="q-opt-label">A</div><div class="q-opt-text">確約利用割引（CUD）を適用した N2 VM</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'B')"><div class="q-opt-label">B</div><div class="q-opt-text">Spot VM</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'C')"><div class="q-opt-label">C</div><div class="q-opt-text">GPU を搭載したアクセラレータ最適化 VM</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'D')"><div class="q-opt-label">D</div><div class="q-opt-text">リージョン永続ディスクを持つ VM</div></div>
+    </div>
+    <div class="q-ans"><div class="q-ans-label">✅ 正解：B</div><div class="q-ans-text">中断耐性のあるバッチには Spot VM が最もコスト効率が高いです。CUD は長期間安定稼働するワークロードに向いています。</div></div>
+    <button class="q-reveal-btn" onclick="revealAns(this)">解答を見る ▼</button>
+  </div>
+  <div class="q-card" data-correct="B">
+    <div class="q-header"><div class="q-num">Q3</div><div class="q-text">ホストのメンテナンス時に VM を停止させない Google Cloud 独自の機能はどれですか。</div></div>
+    <div class="q-opts">
+      <div class="q-opt" onclick="selectOpt(this,'A')"><div class="q-opt-label">A</div><div class="q-opt-text">スナップショット</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'B')"><div class="q-opt-label">B</div><div class="q-opt-text">ライブマイグレーション</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'C')"><div class="q-opt-label">C</div><div class="q-opt-text">ローカル SSD</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'D')"><div class="q-opt-label">D</div><div class="q-opt-text">カスタムマシンタイプ</div></div>
+    </div>
+    <div class="q-ans"><div class="q-ans-label">✅ 正解：B</div><div class="q-ans-text">ライブマイグレーションにより、Google Cloud はホストのメンテ時に VM を別ホストへ無停止で移動させます。</div></div>
+    <button class="q-reveal-btn" onclick="revealAns(this)">解答を見る ▼</button>
+  </div>
+</div>
+</section>
+
+<!-- ─── 第4章 ─── -->
+<section class="chapter" id="ch4">
+<div class="chapter-hero">
+  <div class="ch-label">第 4 章</div>
+  <h2>コンテナとサーバーレス</h2>
+  <p>GKE・Cloud Run・Cloud Functions・App Engine の使い分けを習得する</p>
+</div>
+<div class="card">
+  <h3>4.1 GKE（Google Kubernetes Engine）</h3>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>モード</th><th>特徴</th></tr></thead>
+    <tbody>
+      <tr><td>Standard</td><td>ノード（VM）を自分で管理。細かい制御が可能</td></tr>
+      <tr><td>Autopilot</td><td>Google がノードを自動管理。Pod 単位の課金。運用負荷最小</td></tr>
+    </tbody>
+  </table></div>
+  <p>本番ではリージョンクラスタ（複数ゾーンに冗長）が推奨です。ノードに外部 IP を持たせないプライベートクラスタでセキュリティを強化できます。</p>
+  <div class="code-wrap">
+    <div class="code-label">gcloud — GKE</div>
+    <pre># Autopilot クラスタを東京リージョンに作成
+gcloud container clusters create-auto my-cluster \
+  --region=asia-northeast1
+
+# kubectl の認証情報を取得
+gcloud container clusters get-credentials my-cluster \
+  --region=asia-northeast1
+
+# アプリをデプロイしてスケール
+kubectl create deployment hello \
+  --image=us-docker.pkg.dev/google-samples/hello-app:1.0
+kubectl expose deployment hello \
+  --type=LoadBalancer --port=80 --target-port=8080
+kubectl scale deployment hello --replicas=3</pre>
+    <button class="copy-btn" onclick="copyCode(this)">コピー</button>
+  </div>
+  <p>スケーリングは 3 層で行います：Pod 数を増減する <strong>HPA</strong>、Pod リソースを調整する <strong>VPA</strong>、ノード数を増減する <strong>クラスタオートスケーラ</strong>。</p>
+</div>
+<div class="card">
+  <h3>4.2 Cloud Run</h3>
+  <p>コンテナをサーバーレスで実行。リクエストがなければゼロにスケール。デプロイのたびに <strong>リビジョン</strong> が作成され、トラフィックを割合で分割できます（カナリアリリース）。</p>
+  <div class="code-wrap">
+    <div class="code-label">gcloud — Cloud Run</div>
+    <pre># コンテナイメージをデプロイ
+gcloud run deploy my-service \
+  --image=asia-northeast1-docker.pkg.dev/my-project/repo/app:v1 \
+  --region=asia-northeast1 \
+  --allow-unauthenticated
+
+# カナリア：新バージョンに 20%、旧に 80%
+gcloud run services update-traffic my-service \
+  --to-revisions=my-service-00002=20,my-service-00001=80 \
+  --region=asia-northeast1</pre>
+    <button class="copy-btn" onclick="copyCode(this)">コピー</button>
+  </div>
+  <div class="keybox">
+    <div class="keybox-title">■ ここがポイント</div>
+    ゼロスケール＋インフラ管理不要＋リビジョンによるカナリアリリース。この 3 つが Cloud Run の強みです。
+  </div>
+</div>
+<div class="card">
+  <h3>4.3 Cloud Functions / App Engine</h3>
+  <ul class="list">
+    <li><strong>Cloud Functions：</strong> イベント駆動の関数実行。Pub/Sub・Cloud Storage・HTTP・Eventarc で起動。Gen 2 は Cloud Run ベースでより高性能。</li>
+    <li><strong>App Engine：</strong> コードを置くだけの PaaS。standard（特定ランタイム・高速起動）と flexible（カスタムコンテナ）の 2 環境。</li>
+  </ul>
+  <h3>4.4 サービス選定の考え方</h3>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>要件</th><th>適したサービス</th></tr></thead>
+    <tbody>
+      <tr><td>Kubernetes を使いたい</td><td>GKE（楽にするなら Autopilot）</td></tr>
+      <tr><td>コンテナ・ゼロスケール・管理不要</td><td>Cloud Run</td></tr>
+      <tr><td>イベント発生時だけ短い処理</td><td>Cloud Functions</td></tr>
+      <tr><td>コードを置くだけで動かしたい</td><td>App Engine</td></tr>
+    </tbody>
+  </table></div>
+</div>
+<div class="card quiz-section">
+  <div class="quiz-title">章末問題</div>
+  <div class="q-card" data-correct="B">
+    <div class="q-header"><div class="q-num">Q1</div><div class="q-text">コンテナ化アプリを、トラフィックがない時はコストゼロにし、インフラ管理も最小化したいです。最適なサービスはどれですか。</div></div>
+    <div class="q-opts">
+      <div class="q-opt" onclick="selectOpt(this,'A')"><div class="q-opt-label">A</div><div class="q-opt-text">GKE Standard クラスタで常時 3 台起動</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'B')"><div class="q-opt-label">B</div><div class="q-opt-text">Cloud Run</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'C')"><div class="q-opt-label">C</div><div class="q-opt-text">Compute Engine の MIG</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'D')"><div class="q-opt-label">D</div><div class="q-opt-text">App Engine flexible（最小インスタンス 1）</div></div>
+    </div>
+    <div class="q-ans"><div class="q-ans-label">✅ 正解：B</div><div class="q-ans-text">Cloud Run はゼロスケールとインフラ管理不要を両立するサーバーレスコンテナサービスです。</div></div>
+    <button class="q-reveal-btn" onclick="revealAns(this)">解答を見る ▼</button>
+  </div>
+  <div class="q-card" data-correct="C">
+    <div class="q-header"><div class="q-num">Q2</div><div class="q-text">Cloud Storage にファイルがアップロードされるたびに処理する軽量な関数を実行したいです。最も適したサービスはどれですか。</div></div>
+    <div class="q-opts">
+      <div class="q-opt" onclick="selectOpt(this,'A')"><div class="q-opt-label">A</div><div class="q-opt-text">GKE の CronJob</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'B')"><div class="q-opt-label">B</div><div class="q-opt-text">Cloud Run の常時起動サービス</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'C')"><div class="q-opt-label">C</div><div class="q-opt-text">Cloud Functions（Cloud Storage トリガー）</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'D')"><div class="q-opt-label">D</div><div class="q-opt-text">Compute Engine の定期ポーリング</div></div>
+    </div>
+    <div class="q-ans"><div class="q-ans-label">✅ 正解：C</div><div class="q-ans-text">Cloud Functions は Cloud Storage のオブジェクト変更イベントをトリガーにして関数を実行できます。イベント駆動の軽量処理に最適です。</div></div>
+    <button class="q-reveal-btn" onclick="revealAns(this)">解答を見る ▼</button>
+  </div>
+</div>
+</section>
+
+<!-- ─── 第5章 ─── -->
+<section class="chapter" id="ch5">
+<div class="chapter-hero">
+  <div class="ch-label">第 5 章</div>
+  <h2>ストレージとデータベース</h2>
+  <p>Cloud Storage の仕組みと、用途特化型 DB の選定方法を学ぶ</p>
+</div>
+<div class="card">
+  <h3>5.1 Cloud Storage</h3>
+  <p>オブジェクトをバケットに保存するサービスです。バケット作成時にロケーション（リージョン / デュアルリージョン / マルチリージョン）を選びます。</p>
+  <h4>ストレージクラス</h4>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>クラス</th><th>想定頻度</th><th>最低保存期間</th></tr></thead>
+    <tbody>
+      <tr><td>Standard</td><td>高頻度</td><td>なし</td></tr>
+      <tr><td>Nearline</td><td>月 1 回程度</td><td>30 日</td></tr>
+      <tr><td>Coldline</td><td>四半期に 1 回</td><td>90 日</td></tr>
+      <tr><td>Archive</td><td>年 1 回以下</td><td>365 日</td></tr>
+    </tbody>
+  </table></div>
+  <p>ライフサイクル管理で、一定期間後にクラス変更や自動削除のルールを設定できます。アクセス制御は <strong>IAM による均一バケットレベルアクセス</strong>（推奨）を使います。</p>
+  <div class="code-wrap">
+    <div class="code-label">gcloud — Cloud Storage</div>
+    <pre># バケット作成
+gcloud storage buckets create gs://my-unique-bucket \
+  --location=asia-northeast1 \
+  --default-storage-class=STANDARD \
+  --uniform-bucket-level-access
+
+# アップロード・ダウンロード
+gcloud storage cp ./data.csv gs://my-unique-bucket/data/
+gcloud storage cp gs://my-unique-bucket/data/data.csv ./</pre>
+    <button class="copy-btn" onclick="copyCode(this)">コピー</button>
+  </div>
+</div>
+<div class="card">
+  <h3>5.2 データベース選定</h3>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>サービス</th><th>種別</th><th>主な用途</th></tr></thead>
+    <tbody>
+      <tr><td>Cloud SQL</td><td>リレーショナル</td><td>MySQL / PostgreSQL / SQL Server。HA・リードレプリカ対応</td></tr>
+      <tr><td>AlloyDB</td><td>RDB（高性能）</td><td>PostgreSQL 互換・高性能。OLTP と分析の両対応</td></tr>
+      <tr><td>Spanner</td><td>RDB（グローバル分散）</td><td>グローバル強整合・水平スケール・99.999% 可用性</td></tr>
+      <tr><td>Firestore</td><td>NoSQL（ドキュメント）</td><td>サーバーレス。モバイル・Web アプリ向け</td></tr>
+      <tr><td>Bigtable</td><td>NoSQL（ワイドカラム）</td><td>超大規模・低レイテンシ。時系列・IoT データ</td></tr>
+      <tr><td>BigQuery</td><td>データウェアハウス</td><td>サーバーレスで SQL によるペタバイト級分析</td></tr>
+      <tr><td>Memorystore</td><td>インメモリ</td><td>マネージド Redis / Memcached。キャッシュ用途</td></tr>
+    </tbody>
+  </table></div>
+  <div class="keybox">
+    <div class="keybox-title">■ キーワード対応表</div>
+    「グローバル強整合 RDB」→ <strong>Spanner</strong><br>
+    「サーバーレス SQL 分析」→ <strong>BigQuery</strong><br>
+    「ドキュメント NoSQL」→ <strong>Firestore</strong><br>
+    「大規模ワイドカラム・低レイテンシ」→ <strong>Bigtable</strong><br>
+    「ふつうの MySQL/PostgreSQL」→ <strong>Cloud SQL</strong>
+  </div>
+</div>
+<div class="card">
+  <h3>5.3 Cloud SQL の主要機能</h3>
+  <ul class="list">
+    <li><strong>高可用性（HA）：</strong> 同一リージョン内に待機系を自動配置し、障害時に自動フェイルオーバー</li>
+    <li><strong>リードレプリカ：</strong> 読み取り負荷の分散</li>
+    <li><strong>自動バックアップ + PITR：</strong> ポイントインタイムリカバリに対応</li>
+  </ul>
+  <div class="code-wrap">
+    <div class="code-label">gcloud — Cloud SQL</div>
+    <pre># HA 構成でインスタンス作成
+gcloud sql instances create prod-db \
+  --database-version=POSTGRES_15 \
+  --tier=db-custom-2-8192 \
+  --region=asia-northeast1 \
+  --availability-type=REGIONAL \
+  --backup-start-time=02:00
+
+# 手動バックアップ
+gcloud sql backups create --instance=prod-db</pre>
+    <button class="copy-btn" onclick="copyCode(this)">コピー</button>
+  </div>
+</div>
+<div class="card quiz-section">
+  <div class="quiz-title">章末問題</div>
+  <div class="q-card" data-correct="C">
+    <div class="q-header"><div class="q-num">Q1</div><div class="q-text">世界中のユーザーに対し、強整合性を保ちながら水平スケールできるリレーショナル DB が必要です。最適なサービスはどれですか。</div></div>
+    <div class="q-opts">
+      <div class="q-opt" onclick="selectOpt(this,'A')"><div class="q-opt-label">A</div><div class="q-opt-text">Cloud SQL（PostgreSQL）</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'B')"><div class="q-opt-label">B</div><div class="q-opt-text">Bigtable</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'C')"><div class="q-opt-label">C</div><div class="q-opt-text">Spanner</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'D')"><div class="q-opt-label">D</div><div class="q-opt-text">Firestore</div></div>
+    </div>
+    <div class="q-ans"><div class="q-ans-label">✅ 正解：C</div><div class="q-ans-text">Spanner はグローバル分散・強整合性・水平スケールを兼ね備えた唯一のマネージド RDB です。99.999% の SLA を持ちます。</div></div>
+    <button class="q-reveal-btn" onclick="revealAns(this)">解答を見る ▼</button>
+  </div>
+  <div class="q-card" data-correct="D">
+    <div class="q-header"><div class="q-num">Q2</div><div class="q-text">ログを 7 年間保管する必要があります。ほとんどアクセスしません。コスト最適なストレージクラスはどれですか。</div></div>
+    <div class="q-opts">
+      <div class="q-opt" onclick="selectOpt(this,'A')"><div class="q-opt-label">A</div><div class="q-opt-text">Standard</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'B')"><div class="q-opt-label">B</div><div class="q-opt-text">Nearline</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'C')"><div class="q-opt-label">C</div><div class="q-opt-text">Coldline</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'D')"><div class="q-opt-label">D</div><div class="q-opt-text">Archive</div></div>
+    </div>
+    <div class="q-ans"><div class="q-ans-label">✅ 正解：D</div><div class="q-ans-text">年 1 回以下のアクセスで長期保管なら Archive が最安です。最低保存期間（365 日）を踏まえ、短期間での削除計画がない用途に向いています。</div></div>
+    <button class="q-reveal-btn" onclick="revealAns(this)">解答を見る ▼</button>
+  </div>
+  <div class="q-card" data-correct="C">
+    <div class="q-header"><div class="q-num">Q3</div><div class="q-text">サーバーを管理せず、巨大なデータセットに SQL で分析クエリを実行したいです。適切なサービスはどれですか。</div></div>
+    <div class="q-opts">
+      <div class="q-opt" onclick="selectOpt(this,'A')"><div class="q-opt-label">A</div><div class="q-opt-text">Cloud SQL</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'B')"><div class="q-opt-label">B</div><div class="q-opt-text">Memorystore</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'C')"><div class="q-opt-label">C</div><div class="q-opt-text">BigQuery</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'D')"><div class="q-opt-label">D</div><div class="q-opt-text">Firestore</div></div>
+    </div>
+    <div class="q-ans"><div class="q-ans-label">✅ 正解：C</div><div class="q-ans-text">BigQuery はサーバーレスのデータウェアハウスで、クラスタ管理なしに SQL でペタバイト規模を分析できます。</div></div>
+    <button class="q-reveal-btn" onclick="revealAns(this)">解答を見る ▼</button>
+  </div>
+</div>
+</section>
+
+<!-- ─── 第6章 ─── -->
+<section class="chapter" id="ch6">
+<div class="chapter-hero">
+  <div class="ch-label">第 6 章</div>
+  <h2>ネットワーキング</h2>
+  <p>VPC・サブネット・ファイアウォール・LB・接続方式を学ぶ。セクション 3 の重要柱</p>
+</div>
+<div class="card">
+  <h3>6.1 VPC とサブネット</h3>
+  <div class="warnbox">
+    <div class="warnbox-title">🔴 最重要：スコープの違い</div>
+    Google Cloud の <strong>VPC はグローバルリソース</strong>です。1 つの VPC が全リージョンにまたがります。<br><br>
+    <strong>サブネットはリージョン単位</strong>で作成します。そのため 1 つの VPC の中に東京・大阪・米国などのサブネットを共存させられ、リージョンをまたいでもプライベート IP で通信できます。
+  </div>
+  <h4>VPC の作成モード</h4>
+  <ul class="list">
+    <li><strong>自動モード（auto）：</strong> 各リージョンにサブネットが自動作成。手軽だが本番は不向き</li>
+    <li><strong>カスタムモード（custom）：</strong> サブネットを自分で設計・作成。本番推奨</li>
+  </ul>
+  <div class="code-wrap">
+    <div class="code-label">gcloud — VPC とサブネット</div>
+    <pre># カスタム VPC を作成
+gcloud compute networks create prod-vpc \
+  --subnet-mode=custom
+
+# 東京サブネットを作成
+gcloud compute networks subnets create tokyo-sub \
+  --network=prod-vpc \
+  --region=asia-northeast1 \
+  --range=10.0.1.0/24
+
+# サブネットの IP 範囲を拡張
+gcloud compute networks subnets expand-ip-range tokyo-sub \
+  --region=asia-northeast1 --prefix-length=23</pre>
+    <button class="copy-btn" onclick="copyCode(this)">コピー</button>
+  </div>
+</div>
+<div class="card">
+  <h3>6.2 ファイアウォールルール</h3>
+  <p>Google Cloud に <strong>セキュリティグループはありません</strong>。VPC レベルの <strong>ファイアウォールルール</strong> で通信を制御します。ルールはステートフルで優先度（0〜65535、小さいほど優先）を持ちます。</p>
+  <p>どの VM に適用するかは <strong>ネットワークタグ</strong> または <strong>サービスアカウント</strong> で指定します。暗黙のデフォルトルール：ingress（外→内）は拒否、egress（内→外）は許可。</p>
+  <div class="code-wrap">
+    <div class="code-label">gcloud — ファイアウォール</div>
+    <pre># 'web' タグの VM への HTTP/HTTPS を許可
+gcloud compute firewall-rules create allow-http-https \
+  --network=prod-vpc \
+  --direction=INGRESS --action=ALLOW \
+  --rules=tcp:80,tcp:443 \
+  --target-tags=web \
+  --source-ranges=0.0.0.0/0
+
+# IAP 経由の SSH を許可
+gcloud compute firewall-rules create allow-ssh-iap \
+  --network=prod-vpc --action=ALLOW --rules=tcp:22 \
+  --source-ranges=35.235.240.0/20 \
+  --target-tags=ssh-allowed</pre>
+    <button class="copy-btn" onclick="copyCode(this)">コピー</button>
+  </div>
+</div>
+<div class="card">
+  <h3>6.3 Cloud Load Balancing</h3>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>種類</th><th>特徴</th></tr></thead>
+    <tbody>
+      <tr><td>グローバル外部 HTTP(S) LB</td><td>世界中から単一の Anycast IP でアクセスを受け付ける。SSL 終端・URL マッピング・Cloud Armor 連携</td></tr>
+      <tr><td>外部リージョン LB</td><td>特定リージョン内のトラフィックを分散</td></tr>
+      <tr><td>内部 HTTP(S) LB</td><td>VPC 内部向け。マイクロサービス間の通信に</td></tr>
+      <tr><td>外部ネットワーク LB（パススルー）</td><td>TCP/UDP を終端せずにバックエンドへ転送</td></tr>
+    </tbody>
+  </table></div>
+  <p><strong>ネットワークサービスティア：</strong> Premium（Google バックボーン・高品質）と Standard（公共インターネット・低コスト）を選べます。</p>
+</div>
+<div class="card">
+  <h3>6.4 その他のネットワークサービス</h3>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>サービス</th><th>役割</th></tr></thead>
+    <tbody>
+      <tr><td>Cloud DNS</td><td>マネージド DNS。公開ゾーン・限定公開ゾーン</td></tr>
+      <tr><td>Cloud NAT</td><td>外部 IP を持たない VM の外向き通信を提供</td></tr>
+      <tr><td>Cloud Armor</td><td>WAF と DDoS 防御。グローバル LB と組み合わせて使う</td></tr>
+      <tr><td>Cloud CDN</td><td>コンテンツをエッジにキャッシュして配信</td></tr>
+    </tbody>
+  </table></div>
+  <h3>6.5 ネットワーク接続</h3>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>方式</th><th>用途</th></tr></thead>
+    <tbody>
+      <tr><td>VPC ネットワークピアリング</td><td>2 つの VPC を相互接続</td></tr>
+      <tr><td>共有 VPC（Shared VPC）</td><td>ホストプロジェクトの VPC を複数のサービスプロジェクトで共有。ネットワーク一元管理</td></tr>
+      <tr><td>Cloud VPN</td><td>IPSec 暗号化によるオンプレミスとの接続</td></tr>
+      <tr><td>Cloud Interconnect</td><td>専用線による高帯域・低レイテンシなオンプレ接続</td></tr>
+    </tbody>
+  </table></div>
+</div>
+<div class="card quiz-section">
+  <div class="quiz-title">章末問題</div>
+  <div class="q-card" data-correct="B">
+    <div class="q-header"><div class="q-num">Q1</div><div class="q-text">東京と大阪の VM を同じ VPC のプライベート IP で通信させたいです。どのような構成にすればよいですか。</div></div>
+    <div class="q-opts">
+      <div class="q-opt" onclick="selectOpt(this,'A')"><div class="q-opt-label">A</div><div class="q-opt-text">東京と大阪に別々の VPC を作り VPC ピアリングで接続する</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'B')"><div class="q-opt-label">B</div><div class="q-opt-text">1 つの VPC に東京と大阪のサブネットを作り、同じ VPC 内に VM を配置する</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'C')"><div class="q-opt-label">C</div><div class="q-opt-text">Cloud VPN でリージョン間を接続する</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'D')"><div class="q-opt-label">D</div><div class="q-opt-text">外部 IP を使いインターネット経由で通信する</div></div>
+    </div>
+    <div class="q-ans"><div class="q-ans-label">✅ 正解：B</div><div class="q-ans-text">VPC はグローバルリソースです。1 つの VPC に複数リージョンのサブネットを持てるため、別 VPC を作ったりピアリングしたりする必要はありません。同じ VPC 内ならプライベート IP でリージョンをまたいで通信できます。</div></div>
+    <button class="q-reveal-btn" onclick="revealAns(this)">解答を見る ▼</button>
+  </div>
+  <div class="q-card" data-correct="B">
+    <div class="q-header"><div class="q-num">Q2</div><div class="q-text">外部 IP を持たないプライベートな VM が外部パッケージリポジトリに接続するために必要なサービスはどれですか。</div></div>
+    <div class="q-opts">
+      <div class="q-opt" onclick="selectOpt(this,'A')"><div class="q-opt-label">A</div><div class="q-opt-text">Cloud Armor</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'B')"><div class="q-opt-label">B</div><div class="q-opt-text">Cloud NAT</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'C')"><div class="q-opt-label">C</div><div class="q-opt-text">Cloud DNS</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'D')"><div class="q-opt-label">D</div><div class="q-opt-text">VPC ピアリング</div></div>
+    </div>
+    <div class="q-ans"><div class="q-ans-label">✅ 正解：B</div><div class="q-ans-text">Cloud NAT を使うと、外部 IP を持たないインスタンスが外向きの通信を行えます。外部からの着信は受け付けないため、セキュリティを保ちながら外部接続できます。</div></div>
+    <button class="q-reveal-btn" onclick="revealAns(this)">解答を見る ▼</button>
+  </div>
+  <div class="q-card" data-correct="B">
+    <div class="q-header"><div class="q-num">Q3</div><div class="q-text">複数プロジェクトでネットワークを一元管理し、同じ VPC のサブネットを共有して使えるようにしたいです。最適な構成はどれですか。</div></div>
+    <div class="q-opts">
+      <div class="q-opt" onclick="selectOpt(this,'A')"><div class="q-opt-label">A</div><div class="q-opt-text">各プロジェクトに VPC を作り VPC ピアリングを設定する</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'B')"><div class="q-opt-label">B</div><div class="q-opt-text">ホストプロジェクトに VPC を作り Shared VPC でサービスプロジェクトに共有する</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'C')"><div class="q-opt-label">C</div><div class="q-opt-text">全リソースを 1 つのプロジェクトに集約する</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'D')"><div class="q-opt-label">D</div><div class="q-opt-text">Cloud VPN で各プロジェクトを接続する</div></div>
+    </div>
+    <div class="q-ans"><div class="q-ans-label">✅ 正解：B</div><div class="q-ans-text">Shared VPC はホストプロジェクトのネットワークを複数のサービスプロジェクトで共有する仕組みです。ネットワーク一元管理とプロジェクト分離を両立できます。</div></div>
+    <button class="q-reveal-btn" onclick="revealAns(this)">解答を見る ▼</button>
+  </div>
+</div>
+</section>
+
+<!-- ─── 第7章 ─── -->
+<section class="chapter" id="ch7">
+<div class="chapter-hero">
+  <div class="ch-label">第 7 章</div>
+  <h2>運用・監視・ロギング</h2>
+  <p>Cloud Monitoring・Logging・Trace・監査ログ。セクション 4（約 20%）の核心</p>
+</div>
+<div class="card">
+  <h3>7.1 主要サービス一覧</h3>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>サービス</th><th>役割</th></tr></thead>
+    <tbody>
+      <tr><td>Cloud Monitoring</td><td>メトリクス収集・ダッシュボード・アラートポリシー</td></tr>
+      <tr><td>Cloud Logging</td><td>ログ収集・検索・ルーティング・エクスポート</td></tr>
+      <tr><td>Cloud Trace</td><td>分散トレーシング。レイテンシの分析</td></tr>
+      <tr><td>Error Reporting</td><td>アプリエラーを自動集約・通知</td></tr>
+      <tr><td>Ops Agent</td><td>VM にインストールしてメトリクス・ログを収集するエージェント</td></tr>
+    </tbody>
+  </table></div>
+</div>
+<div class="card">
+  <h3>7.2 Cloud Monitoring</h3>
+  <p>VM や GKE ノードの詳細なメトリクスを収集するには、VM に <strong>Ops Agent</strong> をインストールします。アラートポリシーでしきい値を超えたら、メール・Slack・Pub/Sub などへ通知を送れます。</p>
+  <div class="notebox">
+    <div class="notebox-title">⚠ 注意</div>
+    アラートは「通知のみ」。自動でリソースが停止・スケールするわけではない。自動対応が必要なら Pub/Sub + Cloud Functions / Cloud Run で別途実装する。
+  </div>
+</div>
+<div class="card">
+  <h3>7.3 Cloud Logging とログルーター</h3>
+  <p>収集したログを他のサービスへ転送（エクスポート）するのが <strong>ログルーター（シンク）</strong> です。</p>
+  <ul class="list">
+    <li>長期保管 → <strong>Cloud Storage</strong></li>
+    <li>SQL 分析 → <strong>BigQuery</strong></li>
+    <li>リアルタイム処理 → <strong>Pub/Sub</strong></li>
+  </ul>
+  <div class="code-wrap">
+    <div class="code-label">gcloud — ログシンク作成</div>
+    <pre># Compute Engine のログを BigQuery にエクスポート
+gcloud logging sinks create gce-to-bq \
+  bigquery.googleapis.com/projects/my-project/datasets/logs_ds \
+  --log-filter='resource.type="gce_instance"'
+
+# 保持期間を変更（_Default バケット）
+gcloud logging buckets update _Default \
+  --location=global --retention-days=90</pre>
+    <button class="copy-btn" onclick="copyCode(this)">コピー</button>
+  </div>
+</div>
+<div class="card">
+  <h3>7.4 Cloud Audit Logs（監査ログ）</h3>
+  <p>「誰が・いつ・何をしたか」を記録します。コンプライアンスや不正アクセス調査に不可欠です。</p>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>種類</th><th>内容・デフォルト</th></tr></thead>
+    <tbody>
+      <tr><td>管理アクティビティログ</td><td>リソースの作成・削除・変更を記録。常時有効・無効化不可</td></tr>
+      <tr><td>データアクセスログ</td><td>データの読み取り・変更を記録。デフォルト無効（オプトイン）</td></tr>
+      <tr><td>システムイベントログ</td><td>Google システムの自動操作を記録。常時有効</td></tr>
+      <tr><td>ポリシー拒否ログ</td><td>セキュリティポリシー違反で拒否された操作を記録</td></tr>
+    </tbody>
+  </table></div>
+  <div class="keybox">
+    <div class="keybox-title">■ ここがポイント</div>
+    「誰が操作したか調べる」→ 管理アクティビティログ<br>
+    「データへの読み取りを追跡する」→ データアクセスログ（オプトインで有効化が必要）
+  </div>
+</div>
+<div class="card quiz-section">
+  <div class="quiz-title">章末問題</div>
+  <div class="q-card" data-correct="B">
+    <div class="q-header"><div class="q-num">Q1</div><div class="q-text">本番 VM の CPU 使用率が 80% を超えたら担当者に通知したいです。最も適切な設定はどれですか。</div></div>
+    <div class="q-opts">
+      <div class="q-opt" onclick="selectOpt(this,'A')"><div class="q-opt-label">A</div><div class="q-opt-text">Cloud Logging のシンクを BigQuery に設定する</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'B')"><div class="q-opt-label">B</div><div class="q-opt-text">Cloud Monitoring のアラートポリシーを作成し、しきい値と通知チャネルを設定する</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'C')"><div class="q-opt-label">C</div><div class="q-opt-text">Cloud Trace でスパンを確認する</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'D')"><div class="q-opt-label">D</div><div class="q-opt-text">監査ログを有効化する</div></div>
+    </div>
+    <div class="q-ans"><div class="q-ans-label">✅ 正解：B</div><div class="q-ans-text">メトリクスのしきい値超過を通知するには Cloud Monitoring のアラートポリシーを設定します。通知チャネル（メール・Slack 等）も合わせて設定します。</div></div>
+    <button class="q-reveal-btn" onclick="revealAns(this)">解答を見る ▼</button>
+  </div>
+  <div class="q-card" data-correct="B">
+    <div class="q-header"><div class="q-num">Q2</div><div class="q-text">全プロジェクトのログを 2 年間保管し、SQL で分析できるようにしたいです。最も適切な方法はどれですか。</div></div>
+    <div class="q-opts">
+      <div class="q-opt" onclick="selectOpt(this,'A')"><div class="q-opt-label">A</div><div class="q-opt-text">ログを VM のローカルディスクに保存する</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'B')"><div class="q-opt-label">B</div><div class="q-opt-text">Cloud Logging のシンクで BigQuery にエクスポートし、保持期間を設定する</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'C')"><div class="q-opt-label">C</div><div class="q-opt-text">Cloud Trace を有効化する</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'D')"><div class="q-opt-label">D</div><div class="q-opt-text">監査ログのデータアクセスログを無効のままにする</div></div>
+    </div>
+    <div class="q-ans"><div class="q-ans-label">✅ 正解：B</div><div class="q-ans-text">Cloud Logging のシンクで BigQuery へエクスポートすると、長期保管しながら SQL で分析できます。</div></div>
+    <button class="q-reveal-btn" onclick="revealAns(this)">解答を見る ▼</button>
+  </div>
+</div>
+</section>
+
+<!-- ─── 第8章 ─── -->
+<section class="chapter" id="ch8">
+<div class="chapter-hero">
+  <div class="ch-label">第 8 章</div>
+  <h2>課金とコスト管理</h2>
+  <p>請求先アカウント・予算アラート・エクスポートを押さえれば得点源になる</p>
+</div>
+<div class="card">
+  <h3>8.1 請求の構造</h3>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>概念</th><th>説明</th></tr></thead>
+    <tbody>
+      <tr><td>請求先アカウント</td><td>支払い方法を管理する単位。プロジェクトとは独立して存在</td></tr>
+      <tr><td>プロジェクトのリンク</td><td>プロジェクトを請求先アカウントに関連付けて初めて課金される</td></tr>
+      <tr><td>1:多の関係</td><td>1 つの請求先アカウントで複数プロジェクトを支払える</td></tr>
+    </tbody>
+  </table></div>
+</div>
+<div class="card">
+  <h3>8.2 予算・アラート・可視化</h3>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>機能</th><th>内容</th></tr></thead>
+    <tbody>
+      <tr><td>予算とアラート</td><td>金額のしきい値（50% / 90% / 100% など）に達したら通知</td></tr>
+      <tr><td>課金データのエクスポート</td><td>BigQuery に詳細課金データを出力して分析</td></tr>
+      <tr><td>料金計算ツール</td><td>構成を入力して月額コストを事前に見積もる</td></tr>
+    </tbody>
+  </table></div>
+  <div class="notebox">
+    <div class="notebox-title">⚠ 重要：予算アラートは通知のみ</div>
+    しきい値を超えてもリソースは自動停止しません。自動停止が必要なら Pub/Sub と Cloud Functions / Cloud Run で対応処理を実装します。
+  </div>
+  <h3>8.3 コスト最適化のポイント</h3>
+  <ul class="list">
+    <li>不要なリソース（未使用の VM・静的 IP・スナップショット）は定期的に削除・停止</li>
+    <li>長期稼働ワークロードは確約利用割引（CUD）で大幅割引</li>
+    <li>中断可能なバッチ処理は Spot VM を活用</li>
+    <li>ストレージはアクセス頻度に合ったクラスを選び、ライフサイクル管理で自動降格・削除</li>
+  </ul>
+</div>
+<div class="card quiz-section">
+  <div class="quiz-title">章末問題</div>
+  <div class="q-card" data-correct="B">
+    <div class="q-header"><div class="q-num">Q1</div><div class="q-text">月のクラウド支出が予算を超えた場合に自動でリソースを停止したいです。最も適切な実装はどれですか。</div></div>
+    <div class="q-opts">
+      <div class="q-opt" onclick="selectOpt(this,'A')"><div class="q-opt-label">A</div><div class="q-opt-text">予算アラートを設定するだけで自動停止される</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'B')"><div class="q-opt-label">B</div><div class="q-opt-text">予算アラートを Pub/Sub トピックに連携し、Cloud Functions で停止処理を実装する</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'C')"><div class="q-opt-label">C</div><div class="q-opt-text">請求先アカウントを削除する</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'D')"><div class="q-opt-label">D</div><div class="q-opt-text">すべての VM の自動スケールを無効にする</div></div>
+    </div>
+    <div class="q-ans"><div class="q-ans-label">✅ 正解：B</div><div class="q-ans-text">予算アラートはデフォルトで「通知のみ」です。自動停止が必要な場合は、アラートを Pub/Sub に連携し、そのメッセージを受け取った Cloud Functions や Cloud Run でリソース停止処理を実装します。</div></div>
+    <button class="q-reveal-btn" onclick="revealAns(this)">解答を見る ▼</button>
+  </div>
+</div>
+</section>
+
+<!-- ─── 第9章 ─── -->
+<section class="chapter" id="ch9">
+<div class="chapter-hero">
+  <div class="ch-label">第 9 章</div>
+  <h2>Infrastructure as Code（IaC）</h2>
+  <p>Terraform を中心に、インフラをコードで管理する方法を学ぶ</p>
+</div>
+<div class="card">
+  <h3>9.1 主要な IaC ツール</h3>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>ツール</th><th>特徴・位置づけ</th></tr></thead>
+    <tbody>
+      <tr><td>Terraform ★</td><td>Google Cloud で最も広く使われる宣言的 IaC ツール。マルチクラウド対応</td></tr>
+      <tr><td>Config Connector</td><td>Kubernetes マニフェスト形式で Google Cloud リソースを管理</td></tr>
+      <tr><td>Cloud Foundation Toolkit（CFT）</td><td>Google 提供のベストプラクティス Terraform モジュール集</td></tr>
+      <tr><td>Helm</td><td>Kubernetes アプリのパッケージ管理ツール。GKE へのデプロイに使う</td></tr>
+      <tr><td>Deployment Manager</td><td>Google 独自の旧来ツール。現在は Terraform への移行が推奨されるレガシー</td></tr>
+    </tbody>
+  </table></div>
+  <div class="keybox">
+    <div class="keybox-title">■ ここがポイント</div>
+    「Google Cloud の IaC といえば Terraform」と覚える。試験でも IaC の選択肢として最も正解になりやすい。
+  </div>
+</div>
+<div class="card">
+  <h3>9.2 Terraform の基本構造</h3>
+  <p>HCL（HashiCorp Configuration Language）でリソースを宣言的に記述します。<br>
+  <strong>terraform init → plan → apply</strong> の 3 ステップで構成を管理します。</p>
+  <div class="code-wrap">
+    <div class="code-label">main.tf — VPC とサブネットの例</div>
+    <pre>provider "google" {
+  project = "my-project-id"
+  region  = "asia-northeast1"
+}
+
+resource "google_compute_network" "vpc" {
+  name                    = "prod-vpc"
+  auto_create_subnetworks = false
+}
+
+resource "google_compute_subnetwork" "subnet" {
+  name          = "tokyo-sub"
+  network       = google_compute_network.vpc.id
+  region        = "asia-northeast1"
+  ip_cidr_range = "10.0.1.0/24"
+}
+
+# 実行手順
+# terraform init   → プロバイダのダウンロード
+# terraform plan   → 変更内容のプレビュー
+# terraform apply  → 実際に適用</pre>
+    <button class="copy-btn" onclick="copyCode(this)">コピー</button>
+  </div>
+</div>
+<div class="card quiz-section">
+  <div class="quiz-title">章末問題</div>
+  <div class="q-card" data-correct="B">
+    <div class="q-header"><div class="q-num">Q1</div><div class="q-text">複数の環境（本番・ステージング・開発）に同じインフラ構成を繰り返しデプロイしたいです。最も推奨される方法はどれですか。</div></div>
+    <div class="q-opts">
+      <div class="q-opt" onclick="selectOpt(this,'A')"><div class="q-opt-label">A</div><div class="q-opt-text">コンソールで毎回手動作業を繰り返す</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'B')"><div class="q-opt-label">B</div><div class="q-opt-text">Terraform でインフラをコード化し、環境ごとに変数を変えてデプロイする</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'C')"><div class="q-opt-label">C</div><div class="q-opt-text">スナップショットをコピーして環境を複製する</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'D')"><div class="q-opt-label">D</div><div class="q-opt-text">Cloud Shell のヒストリからコマンドを再実行する</div></div>
+    </div>
+    <div class="q-ans"><div class="q-ans-label">✅ 正解：B</div><div class="q-ans-text">Terraform でインフラをコード化し、変数（variables）で環境差分を吸収する構成が再現性・管理性ともに最も優れています。</div></div>
+    <button class="q-reveal-btn" onclick="revealAns(this)">解答を見る ▼</button>
+  </div>
+</div>
+</section>
+
+<!-- ─── 第10章（模擬試験） ─── -->
+<section class="chapter" id="ch10">
+<div class="chapter-hero">
+  <div class="ch-label">第 10 章</div>
+  <h2>総合模擬試験</h2>
+  <p>全章の知識を総動員。選択肢を選んでから解説を読もう</p>
+</div>
+<div class="card quiz-section">
+  <div class="quiz-title">模擬試験（全 10 問）</div>
+
+  <div class="q-card" data-correct="B">
+    <div class="q-header"><div class="q-num">Q1</div><div class="q-text">Cloud Storage バケット内のオブジェクトの読み取りだけを複数の開発者に許可したいです。最小権限の原則に基づく最適な方法はどれですか。</div></div>
+    <div class="q-opts">
+      <div class="q-opt" onclick="selectOpt(this,'A')"><div class="q-opt-label">A</div><div class="q-opt-text">プロジェクトに Editor 基本ロールを付与する</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'B')"><div class="q-opt-label">B</div><div class="q-opt-text">バケットレベルで roles/storage.objectViewer を付与する</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'C')"><div class="q-opt-label">C</div><div class="q-opt-text">プロジェクトに Owner ロールを付与する</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'D')"><div class="q-opt-label">D</div><div class="q-opt-text">バケットを allUsers に公開する</div></div>
+    </div>
+    <div class="q-ans"><div class="q-ans-label">✅ 正解：B</div><div class="q-ans-text">最小権限の原則から、必要な権限だけを持つ事前定義ロールを最も狭いスコープ（バケット）に付与します。Editor や Owner はプロジェクト全体に広すぎます。</div></div>
+    <button class="q-reveal-btn" onclick="revealAns(this)">解答を見る ▼</button>
+  </div>
+
+  <div class="q-card" data-correct="B">
+    <div class="q-header"><div class="q-num">Q2</div><div class="q-text">新バージョンのコンテナアプリをまず 10% のトラフィックだけに流して動作確認したいです。最適なサービスと機能はどれですか。</div></div>
+    <div class="q-opts">
+      <div class="q-opt" onclick="selectOpt(this,'A')"><div class="q-opt-label">A</div><div class="q-opt-text">GKE に 2 つのデプロイメントを作り手動で切り替える</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'B')"><div class="q-opt-label">B</div><div class="q-opt-text">Cloud Run のリビジョンとトラフィック分割機能を使う</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'C')"><div class="q-opt-label">C</div><div class="q-opt-text">Compute Engine の MIG でカナリアデプロイを設定する</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'D')"><div class="q-opt-label">D</div><div class="q-opt-text">App Engine flexible 環境を使う</div></div>
+    </div>
+    <div class="q-ans"><div class="q-ans-label">✅ 正解：B</div><div class="q-ans-text">Cloud Run はデプロイのたびにリビジョンを作成し、トラフィックを割合で分割できます。カナリアリリースを最小の手間で実現できます。</div></div>
+    <button class="q-reveal-btn" onclick="revealAns(this)">解答を見る ▼</button>
+  </div>
+
+  <div class="q-card" data-correct="B">
+    <div class="q-header"><div class="q-num">Q3</div><div class="q-text">全プロジェクトで「特定のリージョン以外でのリソース作成を禁止」したいです。最も適切な方法はどれですか。</div></div>
+    <div class="q-opts">
+      <div class="q-opt" onclick="selectOpt(this,'A')"><div class="q-opt-label">A</div><div class="q-opt-text">各プロジェクトの IAM ロールをすべて削除する</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'B')"><div class="q-opt-label">B</div><div class="q-opt-text">組織レベルでリソースロケーションの制限に関する組織ポリシーを設定する</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'C')"><div class="q-opt-label">C</div><div class="q-opt-text">全プロジェクトにファイアウォールルールを設定する</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'D')"><div class="q-opt-label">D</div><div class="q-opt-text">すべての VM を削除して再作成する</div></div>
+    </div>
+    <div class="q-ans"><div class="q-ans-label">✅ 正解：B</div><div class="q-ans-text">組織ポリシーは組織・フォルダ・プロジェクト全体に制約を強制できます。リソースロケーション制約（constraints/gcp.resourceLocations）を設定することで特定リージョン以外を禁止できます。</div></div>
+    <button class="q-reveal-btn" onclick="revealAns(this)">解答を見る ▼</button>
+  </div>
+
+  <div class="q-card" data-correct="B">
+    <div class="q-header"><div class="q-num">Q4</div><div class="q-text">BigQuery のクエリコストが高くなっています。スキャン量を減らすのに最も効果的な手法はどれですか。</div></div>
+    <div class="q-opts">
+      <div class="q-opt" onclick="selectOpt(this,'A')"><div class="q-opt-label">A</div><div class="q-opt-text">テーブルを複数のリージョンに複製する</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'B')"><div class="q-opt-label">B</div><div class="q-opt-text">テーブルをパーティション分割し、クエリの WHERE 句でパーティション列をフィルタする</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'C')"><div class="q-opt-label">C</div><div class="q-opt-text">より大きな Compute Engine VM でクエリを実行する</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'D')"><div class="q-opt-label">D</div><div class="q-opt-text">Memorystore にデータをキャッシュする</div></div>
+    </div>
+    <div class="q-ans"><div class="q-ans-label">✅ 正解：B</div><div class="q-ans-text">BigQuery のオンデマンド課金はスキャンしたデータ量に基づきます。パーティション分割＋フィルタでスキャン量を劇的に削減できます。</div></div>
+    <button class="q-reveal-btn" onclick="revealAns(this)">解答を見る ▼</button>
+  </div>
+
+  <div class="q-card" data-correct="B">
+    <div class="q-header"><div class="q-num">Q5</div><div class="q-text">プライベートな GKE クラスタのノードが外部リポジトリからコンテナイメージをプルできません。最も可能性が高い原因はどれですか。</div></div>
+    <div class="q-opts">
+      <div class="q-opt" onclick="selectOpt(this,'A')"><div class="q-opt-label">A</div><div class="q-opt-text">クラスタのリージョンが間違っている</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'B')"><div class="q-opt-label">B</div><div class="q-opt-text">ノードが外部 IP を持たないため Cloud NAT が必要</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'C')"><div class="q-opt-label">C</div><div class="q-opt-text">kubectl のバージョンが古い</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'D')"><div class="q-opt-label">D</div><div class="q-opt-text">Artifact Registry が別リージョンにある</div></div>
+    </div>
+    <div class="q-ans"><div class="q-ans-label">✅ 正解：B</div><div class="q-ans-text">プライベートクラスタのノードは外部 IP を持ちません。外部レジストリにアクセスするには Cloud NAT が必要です。Artifact Registry を使うか Cloud NAT を設定します。</div></div>
+    <button class="q-reveal-btn" onclick="revealAns(this)">解答を見る ▼</button>
+  </div>
+
+  <div class="q-card" data-correct="B">
+    <div class="q-header"><div class="q-num">Q6</div><div class="q-text">「誰が VM を削除したか」を事後に確認したいです。どこを確認しますか。</div></div>
+    <div class="q-opts">
+      <div class="q-opt" onclick="selectOpt(this,'A')"><div class="q-opt-label">A</div><div class="q-opt-text">Cloud Monitoring のカスタムメトリクス</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'B')"><div class="q-opt-label">B</div><div class="q-opt-text">Cloud Audit Logs の管理アクティビティログ</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'C')"><div class="q-opt-label">C</div><div class="q-opt-text">Cloud Trace のスパン</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'D')"><div class="q-opt-label">D</div><div class="q-opt-text">データアクセスログ</div></div>
+    </div>
+    <div class="q-ans"><div class="q-ans-label">✅ 正解：B</div><div class="q-ans-text">管理アクティビティログは VM の作成・削除などの管理操作を常時記録しています。誰がいつ何をしたかを確認できます。</div></div>
+    <button class="q-reveal-btn" onclick="revealAns(this)">解答を見る ▼</button>
+  </div>
+
+  <div class="q-card" data-correct="B">
+    <div class="q-header"><div class="q-num">Q7</div><div class="q-text">Cloud Run サービスが Cloud SQL に接続するための認証情報を最もセキュアに管理する方法はどれですか。</div></div>
+    <div class="q-opts">
+      <div class="q-opt" onclick="selectOpt(this,'A')"><div class="q-opt-label">A</div><div class="q-opt-text">パスワードをソースコードにハードコーディングする</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'B')"><div class="q-opt-label">B</div><div class="q-opt-text">Secret Manager にパスワードを保存し、Cloud Run の SA に Secret アクセサーロールを付与する</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'C')"><div class="q-opt-label">C</div><div class="q-opt-text">パスワードを Cloud Storage バケットに保存する</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'D')"><div class="q-opt-label">D</div><div class="q-opt-text">Cloud Run のすべてのサービスに Owner ロールを付与する</div></div>
+    </div>
+    <div class="q-ans"><div class="q-ans-label">✅ 正解：B</div><div class="q-ans-text">Secret Manager で機密情報を安全に管理し、最小権限のサービスアカウントでアクセスするパターンがベストプラクティスです。ハードコーディングや権限過多は避けます。</div></div>
+    <button class="q-reveal-btn" onclick="revealAns(this)">解答を見る ▼</button>
+  </div>
+
+  <div class="q-card" data-correct="B">
+    <div class="q-header"><div class="q-num">Q8</div><div class="q-text">複数チームがそれぞれのプロジェクトを持ちながら、ネットワーク構成は一元管理したいです。最も適切な構成はどれですか。</div></div>
+    <div class="q-opts">
+      <div class="q-opt" onclick="selectOpt(this,'A')"><div class="q-opt-label">A</div><div class="q-opt-text">各チームが VPC を作り VPC ピアリングで接続する</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'B')"><div class="q-opt-label">B</div><div class="q-opt-text">ホストプロジェクトに VPC を作り Shared VPC で各チームのプロジェクトに共有する</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'C')"><div class="q-opt-label">C</div><div class="q-opt-text">全リソースを 1 つのプロジェクトに集約する</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'D')"><div class="q-opt-label">D</div><div class="q-opt-text">Cloud VPN で各プロジェクトを接続する</div></div>
+    </div>
+    <div class="q-ans"><div class="q-ans-label">✅ 正解：B</div><div class="q-ans-text">Shared VPC はホストプロジェクトのネットワークを複数のサービスプロジェクトで共有します。ネットワーク一元管理とプロジェクト分離の両立ができます。</div></div>
+    <button class="q-reveal-btn" onclick="revealAns(this)">解答を見る ▼</button>
+  </div>
+
+  <div class="q-card" data-correct="B">
+    <div class="q-header"><div class="q-num">Q9</div><div class="q-text">IoT デバイスから毎秒数百万件のセンサーデータが書き込まれます。低レイテンシで大規模書き込みに最適な DB はどれですか。</div></div>
+    <div class="q-opts">
+      <div class="q-opt" onclick="selectOpt(this,'A')"><div class="q-opt-label">A</div><div class="q-opt-text">Cloud SQL</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'B')"><div class="q-opt-label">B</div><div class="q-opt-text">Bigtable</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'C')"><div class="q-opt-label">C</div><div class="q-opt-text">BigQuery</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'D')"><div class="q-opt-label">D</div><div class="q-opt-text">Firestore</div></div>
+    </div>
+    <div class="q-ans"><div class="q-ans-label">✅ 正解：B</div><div class="q-ans-text">Bigtable は超大規模な書き込みと低レイテンシ読み取りに特化したワイドカラム型 NoSQL です。時系列データや IoT データの格納に最も適しています。</div></div>
+    <button class="q-reveal-btn" onclick="revealAns(this)">解答を見る ▼</button>
+  </div>
+
+  <div class="q-card" data-correct="B">
+    <div class="q-header"><div class="q-num">Q10</div><div class="q-text">VM のメンテナンス時にサービスを停止させたくありません。Google Cloud の何という機能がこれを実現しますか。</div></div>
+    <div class="q-opts">
+      <div class="q-opt" onclick="selectOpt(this,'A')"><div class="q-opt-label">A</div><div class="q-opt-text">スナップショット</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'B')"><div class="q-opt-label">B</div><div class="q-opt-text">ライブマイグレーション</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'C')"><div class="q-opt-label">C</div><div class="q-opt-text">確約利用割引</div></div>
+      <div class="q-opt" onclick="selectOpt(this,'D')"><div class="q-opt-label">D</div><div class="q-opt-text">Spot VM</div></div>
+    </div>
+    <div class="q-ans"><div class="q-ans-label">✅ 正解：B</div><div class="q-ans-text">ライブマイグレーションにより、ホストのメンテ時に VM を別のホストへ無停止で移動させます。Google Cloud 独自の機能です。</div></div>
+    <button class="q-reveal-btn" onclick="revealAns(this)">解答を見る ▼</button>
+  </div>
+
+  <div class="infobox" style="margin-top:8px">
+    <div class="infobox-title">📌 模擬試験を終えたら</div>
+    間違えた問題は「なぜその選択肢が正しいか」と「なぜ他が誤りか」を両方説明できるまで復習してください。<br><br>
+    Google の試験問題は「明らかに誤りな 2 択＋もっともらしい 2 択」という構造が多く、後者の 2 択を見抜く力が合否を分けます。
+  </div>
+</div>
+</section>
+
+<!-- ─── 付録A ─── -->
+<section class="chapter" id="ch-appA">
+<div class="chapter-hero">
+  <div class="ch-label">付録 A</div>
+  <h2>gcloud チートシート</h2>
+  <p>試験で問われる頻出コマンドを一覧で確認</p>
+</div>
+<div class="card">
+  <h3>基本設定</h3>
+  <div class="code-wrap"><div class="code-label">gcloud</div><pre>gcloud init                          # 初期設定
+gcloud config set project ID         # プロジェクト指定
+gcloud config set compute/zone ZONE  # 既定ゾーン指定
+gcloud config list                   # 設定確認
+gcloud services enable SERVICE       # API 有効化
+gcloud services list --enabled       # 有効 API 一覧</pre><button class="copy-btn" onclick="copyCode(this)">コピー</button></div>
+  <h3>Compute Engine</h3>
+  <div class="code-wrap"><div class="code-label">gcloud</div><pre>gcloud compute instances create NAME \
+  --zone=Z --machine-type=T \
+  --image-family=F --image-project=P
+
+gcloud compute instances list / start / stop / delete
+gcloud compute instances describe NAME --zone=Z
+gcloud compute disks snapshot DISK \
+  --snapshot-names=N --zone=Z
+gcloud compute images create IMG --source-disk=DISK
+gcloud compute instance-templates create T \
+  --machine-type=T --image-family=F --image-project=P
+gcloud compute instance-groups managed create MIG \
+  --template=T --size=N --region=R
+gcloud compute instance-groups managed set-autoscaling MIG \
+  --region=R --max-num-replicas=N --target-cpu-utilization=0.6</pre><button class="copy-btn" onclick="copyCode(this)">コピー</button></div>
+  <h3>ネットワーク</h3>
+  <div class="code-wrap"><div class="code-label">gcloud</div><pre>gcloud compute networks create VPC --subnet-mode=custom
+gcloud compute networks subnets create S \
+  --network=VPC --region=R --range=CIDR
+gcloud compute firewall-rules create F \
+  --network=VPC --action=ALLOW \
+  --rules=tcp:PORT --target-tags=T
+gcloud compute addresses create ADDR --region=R</pre><button class="copy-btn" onclick="copyCode(this)">コピー</button></div>
+  <h3>GKE / Cloud Run</h3>
+  <div class="code-wrap"><div class="code-label">gcloud</div><pre>gcloud container clusters create-auto CLUSTER --region=R
+gcloud container clusters get-credentials CLUSTER --region=R
+gcloud run deploy SERVICE \
+  --image=IMG --region=R --allow-unauthenticated
+gcloud run services update-traffic SERVICE \
+  --to-revisions=REV=PCT --region=R</pre><button class="copy-btn" onclick="copyCode(this)">コピー</button></div>
+  <h3>IAM / SA / Storage / SQL</h3>
+  <div class="code-wrap"><div class="code-label">gcloud</div><pre>gcloud iam service-accounts create NAME
+gcloud projects add-iam-policy-binding P \
+  --member=M --role=R
+gcloud storage buckets create gs://BUCKET --location=R
+gcloud storage cp SRC DEST
+gcloud logging sinks create SINK DEST --log-filter=FILTER
+gcloud sql instances create NAME \
+  --database-version=VER --region=R
+gcloud sql backups create --instance=NAME</pre><button class="copy-btn" onclick="copyCode(this)">コピー</button></div>
+</div>
+</section>
+
+<!-- ─── 付録B ─── -->
+<section class="chapter" id="ch-appB">
+<div class="chapter-hero">
+  <div class="ch-label">付録 B</div>
+  <h2>用語集</h2>
+  <p>試験に出る重要語を素早く引ける辞書</p>
+</div>
+<div class="card">
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>用語</th><th>説明</th></tr></thead>
+    <tbody>
+      <tr><td>組織（Organization）</td><td>最上位リソース。Cloud Identity / Workspace のドメインと対応</td></tr>
+      <tr><td>フォルダ（Folder）</td><td>部門・チーム・環境でプロジェクトをグループ化する単位</td></tr>
+      <tr><td>プロジェクト（Project）</td><td>リソース・課金・IAM・API 有効化の基本単位</td></tr>
+      <tr><td>請求先アカウント</td><td>支払い方法を管理。プロジェクトとは独立して存在</td></tr>
+      <tr><td>リージョン</td><td>データセンターが集まる地理的単位（例: asia-northeast1 = 東京）</td></tr>
+      <tr><td>ゾーン</td><td>リージョン内の独立した障害単位（例: asia-northeast1-a）</td></tr>
+      <tr><td>VPC</td><td>グローバルな仮想ネットワーク。1 つの VPC が全リージョンにまたがる</td></tr>
+      <tr><td>サブネット</td><td>VPC 内のリージョン単位のネットワーク範囲</td></tr>
+      <tr><td>ファイアウォールルール</td><td>VPC レベルのステートフルなトラフィック制御</td></tr>
+      <tr><td>ネットワークタグ</td><td>VM に付けるラベル。ファイアウォールルールの適用対象を指定する（課金ラベルとは別物）</td></tr>
+      <tr><td>ラベル（Label）</td><td>リソースに付けるキー/バリュー。課金分析・整理用</td></tr>
+      <tr><td>サービスアカウント</td><td>アプリや VM のための ID。IAM ロールを付与して権限を持たせる</td></tr>
+      <tr><td>なりすまし（Impersonation）</td><td>別の SA の権限を一時的に借りる。鍵ファイルなしで安全に権限委譲</td></tr>
+      <tr><td>基本ロール</td><td>Owner / Editor / Viewer の 3 種。広すぎるため本番は非推奨</td></tr>
+      <tr><td>事前定義ロール</td><td>サービスごとに Google が用意した細かいロール</td></tr>
+      <tr><td>カスタムロール</td><td>必要な権限だけを選んで作る独自ロール</td></tr>
+      <tr><td>組織ポリシー</td><td>IAM とは独立した制約の仕組み。ガードレールを組織全体に強制</td></tr>
+      <tr><td>インスタンステンプレート</td><td>VM の構成定義（マシンタイプ・ディスク等）。MIG の基本単位</td></tr>
+      <tr><td>MIG</td><td>マネージドインスタンスグループ。自動スケール・自動修復・ローリング更新に対応</td></tr>
+      <tr><td>持続利用割引（SUD）</td><td>一定時間以上稼働すると自動適用される割引。購入手続き不要</td></tr>
+      <tr><td>確約利用割引（CUD）</td><td>1 年または 3 年の利用確約で受けられる割引</td></tr>
+      <tr><td>Spot VM</td><td>中断される可能性があるが大幅に安い VM</td></tr>
+      <tr><td>ライブマイグレーション</td><td>ホストメンテ時に VM を無停止で別ホストへ移動する Google 独自機能</td></tr>
+      <tr><td>Shared VPC</td><td>ホストプロジェクトの VPC を複数サービスプロジェクトで共有する仕組み</td></tr>
+      <tr><td>Cloud NAT</td><td>外部 IP を持たないプライベート VM の外向き通信を提供</td></tr>
+      <tr><td>Cloud Armor</td><td>WAF と DDoS 防御機能を提供するサービス</td></tr>
+      <tr><td>Spanner</td><td>グローバル分散・強整合・水平スケールの RDB。99.999% 可用性</td></tr>
+      <tr><td>BigQuery</td><td>サーバーレスの DWH。SQL でペタバイト級分析</td></tr>
+      <tr><td>Bigtable</td><td>超大規模・低レイテンシのワイドカラム型 NoSQL</td></tr>
+      <tr><td>Firestore</td><td>サーバーレスのドキュメント型 NoSQL DB</td></tr>
+      <tr><td>Pub/Sub</td><td>グローバルなメッセージングサービス。非同期連携の基盤</td></tr>
+      <tr><td>Ops Agent</td><td>VM にインストールしてメトリクスとログを Cloud Monitoring / Logging に送るエージェント</td></tr>
+      <tr><td>Cloud Audit Logs</td><td>「誰が・いつ・何をしたか」を記録する監査ログ</td></tr>
+      <tr><td>ログシンク</td><td>Cloud Logging のログを BigQuery 等へ転送するルーティング設定</td></tr>
+      <tr><td>Terraform</td><td>Google Cloud で最も広く使われる IaC ツール。HCL で宣言的にインフラを定義</td></tr>
+    </tbody>
+  </table></div>
+</div>
+</section>
+
+</main>
+
+<!-- Bottom nav -->
+<div id="bottom-nav">
+  <button class="nav-btn" id="prev-btn" onclick="navigate(-1)">◀ 前の章</button>
+  <button id="ch-done-btn" onclick="toggleDone()">✓ 完了</button>
+  <button class="nav-btn primary" id="next-btn" onclick="navigate(1)">次の章 ▶</button>
+</div>
+
+<script>
+// ─── Data ────────────────────────────────────────────────────
+const chapters = [
+  {id:'ch-intro', label:'はじめに', icon:'📋'},
+  {id:'ch1', label:'第1章 全体像と基礎', icon:'🏗'},
+  {id:'ch2', label:'第2章 IAM', icon:'🔑'},
+  {id:'ch3', label:'第3章 Compute Engine', icon:'💻'},
+  {id:'ch4', label:'第4章 コンテナ・サーバーレス', icon:'📦'},
+  {id:'ch5', label:'第5章 ストレージ・DB', icon:'🗄'},
+  {id:'ch6', label:'第6章 ネットワーキング', icon:'🌐'},
+  {id:'ch7', label:'第7章 運用・監視', icon:'📊'},
+  {id:'ch8', label:'第8章 課金管理', icon:'💰'},
+  {id:'ch9', label:'第9章 IaC', icon:'⚙️'},
+  {id:'ch10', label:'第10章 模擬試験', icon:'📝'},
+  {id:'ch-appA', label:'付録A gcloudチートシート', icon:'📋'},
+  {id:'ch-appB', label:'付録B 用語集', icon:'📖'},
+];
+let current = 0;
+const DONE_KEY = 'gcp_ace_done';
+const done = new Set(JSON.parse(localStorage.getItem(DONE_KEY)||'[]'));
+
+// ─── Init ────────────────────────────────────────────────────
+function buildNav() {
+  const list = document.getElementById('nav-list');
+  chapters.forEach((ch,i) => {
+    const el = document.createElement('div');
+    el.className = 'nav-item' + (i===0?' active':'') + (done.has(ch.id)?' done':'');
+    el.id = 'nav-'+ch.id;
+    el.innerHTML = `<div class="nav-icon">${ch.icon}</div><span>${ch.label}</span><span class="nav-check">✓</span>`;
+    el.onclick = () => { showChapter(i); closeDrawer(); };
+    list.appendChild(el);
+  });
+}
+function showChapter(idx) {
+  document.querySelectorAll('.chapter').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  current = idx;
+  const ch = chapters[idx];
+  document.getElementById(ch.id).classList.add('active');
+  document.getElementById('nav-'+ch.id).classList.add('active');
+  document.getElementById('header-title').textContent = ch.label;
+  document.getElementById('prev-btn').disabled = idx === 0;
+  document.getElementById('next-btn').disabled = idx === chapters.length-1;
+  const btn = document.getElementById('ch-done-btn');
+  btn.textContent = done.has(ch.id) ? '✓ 完了済み' : '✓ 完了';
+  btn.className = done.has(ch.id) ? 'done' : '';
+  updateProgress();
+  window.scrollTo({top:0, behavior:'instant'});
+}
+function navigate(dir) { showChapter(Math.max(0, Math.min(chapters.length-1, current+dir))); }
+function toggleDone() {
+  const ch = chapters[current];
+  if(done.has(ch.id)) done.delete(ch.id); else done.add(ch.id);
+  localStorage.setItem(DONE_KEY, JSON.stringify([...done]));
+  const navEl = document.getElementById('nav-'+ch.id);
+  navEl.classList.toggle('done', done.has(ch.id));
+  const btn = document.getElementById('ch-done-btn');
+  btn.textContent = done.has(ch.id) ? '✓ 完了済み' : '✓ 完了';
+  btn.className = done.has(ch.id) ? 'done' : '';
+  updateProgress();
+}
+function updateProgress() {
+  const pct = Math.round(done.size / chapters.length * 100);
+  document.getElementById('prog-fill').style.width = pct+'%';
+  document.getElementById('drawer-prog-fill').style.width = pct+'%';
+  document.getElementById('drawer-prog-label').textContent = `進捗: ${done.size} / ${chapters.length} 章完了`;
+}
+// ─── Drawer ──────────────────────────────────────────────────
+function toggleDrawer() {
+  document.getElementById('drawer').classList.toggle('open');
+  document.getElementById('overlay').classList.toggle('open');
+}
+function closeDrawer() {
+  document.getElementById('drawer').classList.remove('open');
+  document.getElementById('overlay').classList.remove('open');
+}
+// ─── Q&A ─────────────────────────────────────────────────────
+function revealAns(btn) {
+  const ans = btn.previousElementSibling;
+  const isShown = ans.classList.toggle('show');
+  btn.textContent = isShown ? '解答を閉じる ▲' : '解答を見る ▼';
+}
+function selectOpt(el, letter) {
+  const card = el.closest('.q-card');
+  const correct = card.dataset.correct;
+  if(card.dataset.answered) return;
+  card.dataset.answered = '1';
+  card.querySelectorAll('.q-opt').forEach(o => {
+    const l = o.querySelector('.q-opt-label').textContent;
+    if(l===correct) o.classList.add('correct');
+    else if(l===letter && letter!==correct) o.classList.add('wrong');
+  });
+  card.querySelector('.q-ans').classList.add('show');
+  const revBtn = card.querySelector('.q-reveal-btn');
+  revBtn.textContent = '解答を閉じる ▲';
+  revBtn.onclick = () => {
+    const ans = card.querySelector('.q-ans');
+    const shown = ans.classList.toggle('show');
+    revBtn.textContent = shown ? '解答を閉じる ▲' : '解答を見る ▼';
+  };
+}
+// ─── Copy ────────────────────────────────────────────────────
+function copyCode(btn) {
+  const code = btn.previousElementSibling;
+  navigator.clipboard.writeText(code.textContent).then(() => {
+    btn.textContent = 'コピー済!';
+    setTimeout(() => btn.textContent='コピー', 1500);
+  }).catch(() => {
+    const r = document.createRange();
+    r.selectNodeContents(code);
+    window.getSelection().removeAllRanges();
+    window.getSelection().addRange(r);
+  });
+}
+// ─── Start ───────────────────────────────────────────────────
+buildNav();
+updateProgress();
+</script>
+</body>
+</html>
